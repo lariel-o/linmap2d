@@ -27,6 +27,7 @@ body {
     max-width: 1400px;
     margin: 0 auto;
     padding: 20px;
+    overflow-x: hidden;
 }
 
 header {
@@ -182,11 +183,12 @@ section h2 {
     flex-direction: column;
     align-items: center;
     gap: 15px;
+    max-width: 100%;
 }
 
 #cartesian-canvas {
-    width: var(--canvas-size);
-    height: var(--canvas-size);
+    width: min(80vw, 800px);
+    height: min(80vw, 800px);
     border: 1px solid var(--border-color);
     border-radius: 8px;
     background-color: white;
