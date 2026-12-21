@@ -26,7 +26,7 @@ body {
 #app {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 10px;
     overflow-x: hidden;
 }
 
@@ -42,21 +42,21 @@ header h1 {
 main {
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 12px;
 }
 
 /* Sections */
 section {
     background: white;
     border-radius: 8px;
-    padding: 20px;
+    padding: 12px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 section h2 {
-    margin-bottom: 15px;
+    margin-bottom: 10px;
     color: var(--primary-color);
-    font-size: 1.25rem;
+    font-size: 1.15rem;
 }
 
 /* Matrix inputs - inline flow */
@@ -248,7 +248,8 @@ section h2 {
 
 /* Control Panel */
 .controls-section {
-    margin-top: 20px;
+    margin-top: 10px;
+    position: relative;
 }
 
 .control-group {
@@ -264,9 +265,34 @@ section h2 {
 
 .control-group input {
     width: 80px;
-    padding: 6px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
+    padding: 8px 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background-color: #fafafa;
+}
+
+.control-group input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    background-color: white;
+}
+
+.control-group.button-stack {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.control-group.button-stack button {
+    width: 140px;
+    padding: 14px 20px;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.control-group.button-stack button:hover {
+    background-color: #0056b3;
 }
 
 .control-group button {
@@ -287,12 +313,20 @@ section h2 {
     transform: scale(0.98);
 }
 
-/* Animation type selector */
+/* Animation type selector - top-right corner */
 .animation-type-group {
     display: flex;
+    position: absolute;
+    top: 10px;
+    right: 12px;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 6px;
+    background: white;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 5;
 }
 
 .animation-type-group label {
@@ -316,8 +350,8 @@ section h2 {
 }
 
 #cartesian-canvas {
-    width: min(80vw, 800px);
-    height: min(80vw, 800px);
+    width: min(90vw, 1000px);
+    height: min(90vw, 1000px);
     border: 1px solid var(--border-color);
     border-radius: 8px;
     background-color: white;
