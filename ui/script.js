@@ -55,6 +55,7 @@ function setCurrentInput(input) {
     currentInput = input;
     if (input) {
         input.classList.add('active');
+        input.focus();
         showKeypad();
     }
 }
@@ -80,7 +81,7 @@ function handleKeyPress(label) {
     if (label === 'Enter') {
         // Move to next cell or submit
         if (currentInput.classList.contains('matrix-cell')) {
-            const rowEl = currentInput.closest('.matrix-row');
+            const rowEl = currentInput.closest('.matrix-wrapper');
             const grid = rowEl.querySelector('.matrix-grid');
             const cells = Array.from(grid.querySelectorAll('.matrix-cell'));
             const currentIndex = cells.indexOf(currentInput);
@@ -218,26 +219,7 @@ function createMatrixRow(index) {
                         }
                     }
                 } else if (e.key === 'Tab') {
-                    e.preventDefault();
-                    let nextI = i, nextJ = j + 1;
-                    if (nextJ > 1) {
-                        nextJ = 0;
-                        nextI = i + 1;
-                    }
-                    if (nextI > 1) {
-                        // Done with matrix, move to next matrix or submit
-                        const nextWrapper = container.parentElement.querySelectorAll('.matrix-wrapper')[container.parentElement.querySelectorAll('.matrix-wrapper').indexOf(container) + 1];
-                        if (nextWrapper) {
-                            const firstCell = nextWrapper.querySelector('.matrix-cell');
-                            if (firstCell) setCurrentInput(firstCell);
-                        } else {
-                            updateMatricesFromUI();
-                            hideKeypad();
-                        }
-                    } else {
-                        const nextCell = grid.querySelector(`.matrix-cell[data-row="${nextI}"][data-col="${nextJ}"]`);
-                        if (nextCell) setCurrentInput(nextCell);
-                    }
+                    // Let the browser handle Tab natively; DOM order matches visual order (a → c → b → d → x → y)
                 }
             });
             
@@ -250,7 +232,7 @@ function createMatrixRow(index) {
 
 // Collect all matrices from UI inputs.
 function collectMatrices() {
-    const rows = document.querySelectorAll('.matrix-row');
+    const rows = document.querySelectorAll('.matrix-wrapper');
     const matrices = [];
 
     rows.forEach(row => {
