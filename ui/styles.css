@@ -63,3 +63,37 @@ section h2 {
     color: var(--primary-color);
     font-size: 1.25rem;
 }
+
+/* Numeric Keypad */
+.keypad-section {
+    grid-column: 1 / -1;
+    margin-top: 20px;
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 300px;
+}
+
+.keypad button {
+    padding: 20px;
+    font-size: 1.2rem;
+    border: 1px solid var(--border-color);
+    background-color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.keypad button:hover {
+    background-color: #e8e8e8;
+}
+
+.keypad button.special {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.keypad button.special:hover {
+    background-color: #0056b3;}
