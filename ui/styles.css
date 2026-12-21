@@ -96,4 +96,49 @@ section h2 {
 }
 
 .keypad button.special:hover {
-    background-color: #0056b3;}
+    background-color: #0056b3;
+}
+
+/* Matrix inputs */
+.matrix-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+/* Matrix row styling */
+.matrix-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+}
+
+.matrix-label {
+    font-weight: 500;
+}
+
+.matrix-cell {
+    width: 50px;
+    padding: 8px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.matrix-cell:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.matrix-cell.active {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.matrix-cell:hover {
+    background-color: #f8f9fa;
+}
