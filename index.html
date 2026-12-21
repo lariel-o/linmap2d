@@ -16,17 +16,20 @@
             <section class="input-section">
                 <h2>Matrices</h2>
                 <div id="matrix-container" class="matrix-container">
-                    <!-- Matrix inputs will be dynamically inserted here -->
                 </div>
                 <button id="add-matrix-btn" type="button">Add Matrix</button>
 
                 <h2>Vector (optional)</h2>
                 <div id="vector-input" class="vector-input">
-                    <label>
-                        v = 
-                        <input type="text" id="vector-x" placeholder="x" class="vector-cell">
-                        <input type="text" id="vector-y" placeholder="y" class="vector-cell">
-                    </label>
+                    <label>v = </label>
+                    <div class="vector-wrapper">
+                        <div class="vector-bracket vector-bracket-left">[</div>
+                        <div class="vector-display">
+                            <div class="vector-cell" id="vector-x" contenteditable="true" spellcheck="false" placeholder="x" data-index="0"></div>
+                            <div class="vector-cell" id="vector-y" contenteditable="true" spellcheck="false" placeholder="y" data-index="1"></div>
+                        </div>
+                        <div class="vector-bracket vector-bracket-right">]</div>
+                    </div>
                 </div>
             </section>
 
