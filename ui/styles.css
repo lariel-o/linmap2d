@@ -39,15 +39,9 @@ header h1 {
 }
 
 main {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 30px;
-}
-
-@media (max-width: 1200px) {
-    main {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* Sections */
@@ -62,41 +56,6 @@ section h2 {
     margin-bottom: 15px;
     color: var(--primary-color);
     font-size: 1.25rem;
-}
-
-/* Numeric Keypad */
-.keypad-section {
-    grid-column: 1 / -1;
-    margin-top: 20px;
-}
-
-.keypad {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    max-width: 300px;
-}
-
-.keypad button {
-    padding: 20px;
-    font-size: 1.2rem;
-    border: 1px solid var(--border-color);
-    background-color: white;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.keypad button:hover {
-    background-color: #e8e8e8;
-}
-
-.keypad button.special {
-    background-color: var(--accent-color);
-    color: white;
-}
-
-.keypad button.special:hover {
-    background-color: #0056b3;
 }
 
 /* Matrix inputs */
@@ -141,4 +100,154 @@ section h2 {
 
 .matrix-cell:hover {
     background-color: #f8f9fa;
+}
+
+/* Vector input */
+.vector-input {
+    margin-bottom: 20px;
+}
+
+.vector-cell {
+    width: 60px;
+    padding: 8px;
+    font-size: 1rem;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+/* Control Panel */
+.controls-section {
+    margin-top: 20px;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.control-group label {
+    font-weight: 500;
+}
+
+.control-group input {
+    width: 80px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.control-group button {
+    padding: 8px 16px;
+    border: none;
+    background-color: var(--accent-color);
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.control-group button:hover {
+    background-color: #0056b3;
+}
+
+.control-group button:active {
+    transform: scale(0.98);
+}
+
+/* Animation type selector */
+.animation-type-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.animation-type-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.animation-type-group input[type="radio"] {
+    cursor: pointer;
+}
+
+/* Canvas styling */
+.visualization-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+#cartesian-canvas {
+    width: var(--canvas-size);
+    height: var(--canvas-size);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: white;
+    display: block;
+}
+
+/* Add matrix button */
+#add-matrix-btn {
+    align-self: flex-start;
+    margin-top: 10px;
+}
+
+/* Floating Numeric Keypad */
+.keypad-section {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    display: none;
+}
+
+.keypad-section.visible {
+    display: block;
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 300px;
+}
+
+.keypad button {
+    padding: 20px;
+    font-size: 1.2rem;
+    border: 1px solid var(--border-color);
+    background-color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.keypad button:hover {
+    background-color: #e8e8e8;
+}
+
+.keypad button.special {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.keypad button.special:hover {
+    background-color: #0056b3;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .keypad {
+        max-width: 100%;
+    }
 }
