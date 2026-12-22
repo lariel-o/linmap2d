@@ -380,6 +380,9 @@ function setupControls(simulation) {
     // Animation type
     document.querySelectorAll('input[name="anim-type"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
+            simulation.stop();
+            simulation.reset();
+            document.getElementById('play-step-btn').textContent = 'Step';
             simulation.animationType = e.target.value;
             renderSnapshot();
         });
