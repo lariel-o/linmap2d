@@ -1,17 +1,14 @@
 // Main entry point for core logic.
-// Orchestrates simulation and renderer initialization.
+// Orchestrates simulation initialization.
 
 import { Simulation } from './simulation.js';
-import { Renderer } from './renderer.js';
 
 // Creates and initializes the core system.
-// Returns an object with simulation and renderer instances.
+// Returns an object with the simulation instance.
 function init() {
-    const canvas = document.getElementById('cartesian-canvas');
-    const renderer = new Renderer(canvas);
-    const simulation = new Simulation(renderer);
+    const simulation = new Simulation();
 
-    return { renderer, simulation };
+    return { simulation };
 }
 
 export { init };

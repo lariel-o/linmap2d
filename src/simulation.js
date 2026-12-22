@@ -1,10 +1,9 @@
 // Simulation handles matrix queue, timing, and animation state.
 
 // Simulation manages the state of matrix transformations and animations.
-// It produces snapshots for the renderer without knowing about DOM or Canvas.
+// It produces per-frame snapshots without knowing about DOM or rendering.
 export class Simulation {
-    constructor(renderer) {
-        this.renderer = renderer;
+    constructor() {
         this.matrices = [];
         this.vector = null;
         this.durationSec = 2;
@@ -13,6 +12,7 @@ export class Simulation {
         this.startTime = 0;
         this.currentMatrixIndex = 0;
         this.animationType = 'moving-grid';
+        this.snapshot = null;
     }
 
     // Adds a new matrix to the queue.
@@ -81,9 +81,28 @@ export class Simulation {
         targetIndex = Math.min(targetIndex, Math.max(0, this.matrices.length - 1));
 
         const targetMatrix = this.matrices[targetIndex] || [[1, 0], [0, 1]];
+        
+        // Get the previous matrix for proper interpolation
+        // If we're at index 0, previous is identity; otherwise it's the matrix before target
+        let previousMatrix;
+        if (targetIndex === 0) {
+            previousMatrix = [[1, 0], [0, 1]];
+        } else if (!this.isAutoPlay) {
+            // For step-by-step, we interpolate from current matrix to target
+            previousMatrix = this.matrices[this.currentMatrixIndex] || [[1, 0], [0, 1]];
+        } else {
+            // For auto-play, interpolate from previous matrix in sequence
+            previousMatrix = this.matrices[targetIndex - 1] || [[1, 0], [0, 1]];
+        }
 
-        // Render current state
-        this.renderer.render(this.vector, targetMatrix, t, this.animationType);
+        // Store the current frame snapshot for rendering consumers
+        this.snapshot = {
+            vector: this.vector,
+            targetMatrix,
+            t,
+            animationType: this.animationType,
+            previousMatrix
+        };
 
         requestAnimationFrame(this.tick.bind(this));
     }

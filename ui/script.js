@@ -1,5 +1,5 @@
 // UI script handles matrix inputs, controls, and event handling.
-// Coordinates with Simulation and Renderer.
+// Coordinates with Simulation.
 
 import { init } from '../src/main.js';
 import { parseNumeric } from '../src/expression.js';
@@ -371,7 +371,7 @@ function initUI() {
         matrixContainer.appendChild(createMatrixRow(index));
     });
     
-    // Initialize simulation and renderer
+    // Initialize simulation
     const system = init();
     simulationInstance = system.simulation;
     
