@@ -9,8 +9,8 @@ import {
 
 // Default canvas size (responsive, capped)
 const BASE_SIZE = 1500;
-const MIN_SIZE = 1200;
-const MAX_SIZE = 2700;
+const MIN_SIZE = 800;
+const MAX_SIZE = 1800;
 
 // Arrowhead geometry constants
 const ARROW_HEAD_LENGTH = 10;
@@ -252,7 +252,6 @@ export class Renderer {
 
         // Draw transformed vertical lines
         for (let x = -maxVal; x <= maxVal; x += step) {
-            if (x === 0) continue;
             const points = [];
             for (let t = -maxVal; t <= maxVal; t += 0.2) {
                 const transformed = multiplyVec(matrix, [x, t]);
@@ -268,7 +267,6 @@ export class Renderer {
 
         // Draw transformed horizontal lines
         for (let y = -maxVal; y <= maxVal; y += step) {
-            if (y === 0) continue;
             const points = [];
             for (let t = -maxVal; t <= maxVal; t += 0.2) {
                 const transformed = multiplyVec(matrix, [t, y]);
