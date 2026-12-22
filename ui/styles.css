@@ -339,6 +339,18 @@ section h2 {
     cursor: pointer;
 }
 
+/* Canvas section */
+.canvas-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+#canvas-container {
+    width: 100%;
+    max-width: 700px;
+}
+
 /* Add matrix button */
 #add-matrix-btn {
     align-self: flex-start;

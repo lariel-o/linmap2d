@@ -1,5 +1,5 @@
 // UI script handles matrix inputs, controls, and event handling.
-// Coordinates with Simulation.
+// Coordinates with Simulation and Renderer.
 
 import { init } from '../src/main.js';
 import { parseNumeric } from '../src/expression.js';
@@ -46,6 +46,7 @@ const numericKeypad = () => {
 // Current input field being edited.
 let currentInput = null;
 let simulationInstance = null;
+let rendererInstance = null;
 
 // Set the active input field.
 function setCurrentInput(input) {
@@ -181,6 +182,7 @@ function createMatrixRow(index) {
                 }
                 hideKeypad();
                 updateMatricesFromUI();
+                renderSnapshot();
             });
             
             // Handle keyboard events
@@ -271,6 +273,44 @@ function updateMatricesFromUI() {
     }
 }
 
+// Render the current simulation snapshot.
+function renderSnapshot() {
+    if (!simulationInstance || !rendererInstance) return;
+
+    // Use existing snapshot or create a default one for initial render
+    const snapshot = simulationInstance.snapshot || {
+        vector: simulationInstance.vector,
+        targetMatrix: simulationInstance.matrices[simulationInstance.currentMatrixIndex] || [[1, 0], [0, 1]],
+        t: 0,
+        animationType: simulationInstance.animationType,
+        previousMatrix: simulationInstance.currentMatrixIndex === 0
+            ? [[1, 0], [0, 1]]
+            : (simulationInstance.matrices[simulationInstance.currentMatrixIndex - 1] || [[1, 0], [0, 1]])
+    };
+
+    rendererInstance.render(snapshot);
+}
+
+// Animation frame ID for render loop
+let renderLoopId = null;
+
+// Starts the continuous render loop (independent of simulation playback)
+function startRenderLoop() {
+    function loop() {
+        renderSnapshot();
+        renderLoopId = requestAnimationFrame(loop);
+    }
+    loop();
+}
+
+// Stops the render loop
+function stopRenderLoop() {
+    if (renderLoopId) {
+        cancelAnimationFrame(renderLoopId);
+        renderLoopId = null;
+    }
+}
+
 // Setup control button event handlers.
 function setupControls(simulation) {
     document.getElementById('reset-btn').addEventListener('click', () => {
@@ -283,6 +323,7 @@ function setupControls(simulation) {
         simulation.isPlaying = false;
         document.getElementById('play-step-btn').textContent = 'Play';
         document.getElementById('auto-play-btn').textContent = 'Auto-play';
+        renderSnapshot();
     });
 
     document.getElementById('auto-play-btn').addEventListener('click', (e) => {
@@ -296,10 +337,12 @@ function setupControls(simulation) {
             simulation.isAutoPlay = false;
             simulation.stop();
         }
+        renderSnapshot();
     });
 
     document.getElementById('skip-btn').addEventListener('click', () => {
         simulation.next();
+        renderSnapshot();
     });
 
     document.getElementById('play-step-btn').addEventListener('click', () => {
@@ -310,17 +353,20 @@ function setupControls(simulation) {
             simulation.resume();
             document.getElementById('play-step-btn').textContent = 'Pause';
         }
+        renderSnapshot();
     });
 
     // Duration input
     document.getElementById('duration-input').addEventListener('change', (e) => {
         simulation.durationSec = parseFloat(e.target.value) || 2;
+        renderSnapshot();
     });
 
     // Animation type
     document.querySelectorAll('input[name="anim-type"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
             simulation.animationType = e.target.value;
+            renderSnapshot();
         });
     });
 
@@ -333,20 +379,20 @@ function setupControls(simulation) {
         setCurrentInput(document.getElementById('vector-y'));
     });
 
-    // Handle vector cell blur to submit
-    document.getElementById('vector-x').addEventListener('blur', () => {
+    // Handle vector cell input for real-time updates
+    function updateVectorAndRender() {
         const x = parseNumeric(document.getElementById('vector-x').textContent);
         const y = parseNumeric(document.getElementById('vector-y').textContent);
         updateMatricesFromUI();
         simulation.setVector(x || '', y || '');
-    });
+        renderSnapshot();
+    }
 
-    document.getElementById('vector-y').addEventListener('blur', () => {
-        const x = parseNumeric(document.getElementById('vector-x').textContent);
-        const y = parseNumeric(document.getElementById('vector-y').textContent);
-        updateMatricesFromUI();
-        simulation.setVector(x || '', y || '');
-    });
+    document.getElementById('vector-x').addEventListener('input', updateVectorAndRender);
+    document.getElementById('vector-x').addEventListener('blur', updateVectorAndRender);
+
+    document.getElementById('vector-y').addEventListener('input', updateVectorAndRender);
+    document.getElementById('vector-y').addEventListener('blur', updateVectorAndRender);
 }
 
 // Initialize the UI state.
@@ -369,17 +415,25 @@ function initUI() {
         }
         const index = wrappers.length;
         matrixContainer.appendChild(createMatrixRow(index));
+        renderSnapshot();
     });
     
-    // Initialize simulation
+    // Initialize simulation and renderer
     const system = init();
     simulationInstance = system.simulation;
+    rendererInstance = system.renderer;
     
     // Setup control handlers
     setupControls(system.simulation);
     
     // Set initial matrices in simulation
     system.simulation.matrices = collectMatrices();
+    
+    // Initial render (shows axes, basis vectors, grid)
+    renderSnapshot();
+    
+    // Start render loop
+    startRenderLoop();
 }
 
 // Initialize on DOM ready.
