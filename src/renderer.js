@@ -26,7 +26,8 @@ const COLORS = {
     vector: '#8e44ad',
     point: '#f39c12',
     text: '#333',
-    movingPoint: '#e67e22'
+    movingPoint: '#e67e22',
+    movingVector: '#2ecc71'
 };
 
 /**
@@ -374,6 +375,53 @@ export class Renderer {
     }
 
     /**
+     * Draws moving vectors (arrows from origin to each transformed grid
+     * intersection). One vector per grid vertex.
+     * @param {Array<Array<number>>} matrix - Current transformation matrix
+     * @param {number} spacing - Grid spacing in math units
+     */
+    drawMovingVectors(matrix, spacing = 1) {
+        const ctx = this.ctx;
+        const maxVal = 10;
+        const step = spacing;
+        const origin = this.toScreen(0, 0);
+
+        ctx.fillStyle = COLORS.movingVector;
+        ctx.strokeStyle = COLORS.movingVector;
+
+        for (let x = -maxVal; x <= maxVal; x += step) {
+            for (let y = -maxVal; y <= maxVal; y += step) {
+                if (x === 0 && y === 0) continue; // Skip origin (zero-length arrow)
+                const transformed = multiplyVec(matrix, [x, y]);
+                const end = this.toScreen(transformed[0], transformed[1]);
+
+                // Draw arrow line
+                ctx.beginPath();
+                ctx.moveTo(origin.x, origin.y);
+                ctx.lineTo(end.x, end.y);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Arrowhead
+                const angle = Math.atan2(end.y - origin.y, end.x - origin.x);
+                const headLen = ARROW_HEAD_LENGTH;
+                ctx.beginPath();
+                ctx.moveTo(end.x, end.y);
+                ctx.lineTo(
+                    end.x - headLen * Math.cos(angle - ARROW_HEAD_ANGLE),
+                    end.y - headLen * Math.sin(angle - ARROW_HEAD_ANGLE)
+                );
+                ctx.moveTo(end.x, end.y);
+                ctx.lineTo(
+                    end.x - headLen * Math.cos(angle + ARROW_HEAD_ANGLE),
+                    end.y - headLen * Math.sin(angle + ARROW_HEAD_ANGLE)
+                );
+                ctx.stroke();
+            }
+        }
+    }
+
+    /**
      * Draws fixed points at grid intersections (for animation type 3).
      * @param {number} spacing - Grid spacing
      */
@@ -422,10 +470,8 @@ export class Renderer {
         const currentMatrix = lerpMat(previousMatrix, targetMatrix, t);
 
         // Draw in layers (back to front):
-        // 1. Fixed grid (always present except animation type 3 which has fixed points)
-        if (animationType !== 'fixed-points') {
-            this.drawGrid();
-        }
+        // 1. Fixed grid (always present)
+        this.drawGrid();
 
         // 2. Animation-specific elements
         switch (animationType) {
@@ -440,9 +486,8 @@ export class Renderer {
                 break;
 
             case 'fixed-points':
-                // Fixed points + moving grid
-                this.drawFixedPoints();
-                this.drawMovingGrid(currentMatrix);
+                // Moving vectors + fixed grid
+                this.drawMovingVectors(currentMatrix);
                 break;
         }
 
