@@ -8,9 +8,9 @@ import {
 } from './math.js';
 
 // Default canvas size (responsive, capped)
-const BASE_SIZE = 600;
-const MIN_SIZE = 400;
-const MAX_SIZE = 700;
+const BASE_SIZE = 1500;
+const MIN_SIZE = 800;
+const MAX_SIZE = 1800;
 
 // Arrowhead geometry constants
 const ARROW_HEAD_LENGTH = 10;
@@ -452,7 +452,10 @@ export class Renderer {
         // 4. Basis vectors i and j (always visible from start)
         this.drawBasisVectors(currentMatrix);
 
-        // 5. User vector v (if provided, updates in real-time)
-        this.drawVector(vector);
+        // 5. User vector v (if provided, updates in real-time) - transformed by current matrix
+        if (vector) {
+            const transformedVector = multiplyVec(currentMatrix, vector);
+            this.drawVector(transformedVector);
+        }
     }
 }
