@@ -93,15 +93,10 @@ export class Simulation {
 
         // Progress within current animation segment
         const segmentProgress = elapsed / this.durationSec;
-        const t = segmentProgress - Math.floor(segmentProgress);
+        const t = Math.min(segmentProgress, 1);
 
         // Determine target matrix index
-        let targetIndex;
-        if (this.isAutoPlay) {
-            targetIndex = Math.floor(segmentProgress);
-        } else {
-            targetIndex = this.currentMatrixIndex;
-        }
+        let targetIndex = this.currentMatrixIndex;
 
         // Clamp to valid range
         targetIndex = Math.min(targetIndex, Math.max(0, this.matrices.length - 1));
@@ -133,7 +128,7 @@ export class Simulation {
         }
 
         // Handle auto-play segment completion
-        if (this.isAutoPlay && segmentProgress >= 1 && targetIndex === this.currentMatrixIndex && this.currentMatrixIndex < this.matrices.length - 1) {
+        if (this.isAutoPlay && segmentProgress >= 1 && this.currentMatrixIndex < this.matrices.length - 1) {
             // Animation for current matrix completed, accumulate it
             this.accumulatedMatrix = targetMatrix;
             this.currentMatrixIndex++;
