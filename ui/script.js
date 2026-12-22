@@ -285,6 +285,13 @@ function updateMatricesFromUI() {
 function renderSnapshot() {
     if (!simulationInstance || !rendererInstance) return;
 
+    // Reset the step button to 'Step' when a step animation has completed
+    // automatically but the button text was left as 'Pause'.
+    if (!simulationInstance.isPlaying
+        && document.getElementById('play-step-btn').textContent === 'Pause') {
+        document.getElementById('play-step-btn').textContent = 'Step';
+    }
+
     // Use existing snapshot or create a default one for initial render
     const snapshot = simulationInstance.snapshot || {
         vector: simulationInstance.vector,
@@ -329,7 +336,7 @@ function setupControls(simulation) {
         simulation.reset();
         simulation.currentMatrixIndex = 0;
         simulation.isPlaying = false;
-        document.getElementById('play-step-btn').textContent = 'Play';
+        document.getElementById('play-step-btn').textContent = 'Step';
         document.getElementById('auto-play-btn').textContent = 'Auto-play';
         renderSnapshot();
     });
@@ -356,7 +363,7 @@ function setupControls(simulation) {
     document.getElementById('play-step-btn').addEventListener('click', () => {
         if (simulation.isPlaying) {
             simulation.stop();
-            document.getElementById('play-step-btn').textContent = 'Play';
+            document.getElementById('play-step-btn').textContent = 'Step';
         } else {
             simulation.step();
             document.getElementById('play-step-btn').textContent = 'Pause';
