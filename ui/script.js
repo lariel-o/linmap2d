@@ -350,7 +350,7 @@ function setupControls(simulation) {
             simulation.stop();
             document.getElementById('play-step-btn').textContent = 'Play';
         } else {
-            simulation.resume();
+            simulation.step();
             document.getElementById('play-step-btn').textContent = 'Pause';
         }
         renderSnapshot();
