@@ -248,16 +248,24 @@ function collectMatrices() {
                 // c = cells[1] (row 0, col 1)
                 // b = cells[2] (row 1, col 0)
                 // d = cells[3] (row 1, col 1)
-                const a = parseNumeric(cells[0].textContent) || '1';
-                const b = parseNumeric(cells[2].textContent) || '0';
-                const c = parseNumeric(cells[1].textContent) || '0';
-                const d = parseNumeric(cells[3].textContent) || '1';
+                // parseNumeric returns '' for empty/invalid cells; a legitimate
+                // cell value of 0 must be preserved (it is falsy, so || would
+                // wrongly replace it with the identity-matrix default).
+                const aRaw = parseNumeric(cells[0].textContent);
+                const bRaw = parseNumeric(cells[2].textContent);
+                const cRaw = parseNumeric(cells[1].textContent);
+                const dRaw = parseNumeric(cells[3].textContent);
+
+                const a = aRaw === '' ? 1 : parseFloat(aRaw);
+                const b = bRaw === '' ? 0 : parseFloat(bRaw);
+                const c = cRaw === '' ? 0 : parseFloat(cRaw);
+                const d = dRaw === '' ? 1 : parseFloat(dRaw);
 
                 // Matrix is [[a, c], [b, d]] where:
                 // column 0 (i') = [a, b] and column 1 (j') = [c, d]
                 matrices.push([
-                    [parseFloat(a) || 1, parseFloat(c) || 0],
-                    [parseFloat(b) || 0, parseFloat(d) || 1]
+                    [a, c],
+                    [b, d]
                 ]);
             }
         }
