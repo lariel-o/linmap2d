@@ -159,5 +159,6 @@ export class Simulation {
         this.currentMatrixIndex = 0;
         this.startTime = 0;
         this.accumulatedMatrix = [[1, 0], [0, 1]];
+        this.snapshot = null;
     }
 }

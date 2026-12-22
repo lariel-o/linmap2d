@@ -9,8 +9,8 @@ import {
 
 // Default canvas size (responsive, capped)
 const BASE_SIZE = 1500;
-const MIN_SIZE = 800;
-const MAX_SIZE = 1800;
+const MIN_SIZE = 1200;
+const MAX_SIZE = 2700;
 
 // Arrowhead geometry constants
 const ARROW_HEAD_LENGTH = 10;
