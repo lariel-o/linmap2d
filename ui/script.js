@@ -2,47 +2,7 @@
 // Coordinates with Simulation and Renderer.
 
 import { init } from '../src/main.js';
-import { parseNumeric } from '../src/expression.js';
-
-// Numeric key handlers for keypad input.
-const numericKeypad = () => {
-    const keypadContainer = document.getElementById('keypad');
-
-    const keys = [
-        ['7', '8', '9', 'C'],
-        ['4', '5', '6', '←'],
-        ['1', '2', '3', '.'],
-        ['±', '0', '', 'Enter']
-    ];
-
-    const addButton = (label) => {
-        const btn = document.createElement('button');
-        btn.textContent = label;
-        btn.type = 'button';
-
-        if (label === 'Enter' || label === 'C' || label === '±') {
-            btn.classList.add('special');
-        }
-
-        btn.addEventListener('click', () => {
-            handleKeyPress(label);
-        });
-
-        return btn;
-    };
-
-    keys.forEach(row => {
-        row.forEach(label => {
-            if (label) {
-                keypadContainer.appendChild(addButton(label));
-            }
-        });
-    });
-
-    // Hide keypad by default
-    // Keypad visibility is controlled via the .visible CSS class only
-
-};
+import { parseNumeric, evaluateExpression } from '../src/expression.js';
 
 // Current input field being edited.
 let currentInput = null;
@@ -58,71 +18,6 @@ function setCurrentInput(input) {
     if (input) {
         input.classList.add('active');
         input.focus();
-        showKeypad();
-    }
-}
-
-// Show the floating keypad.
-function showKeypad() {
-    const keypadSection = document.querySelector('.keypad-section');
-    keypadSection.classList.add('visible');
-}
-
-// Hide the floating keypad.
-function hideKeypad() {
-    const keypadSection = document.querySelector('.keypad-section');
-    keypadSection.classList.remove('visible');
-}
-
-// Handle numeric keypad press.
-function handleKeyPress(label) {
-    if (!currentInput) return;
-
-    const value = currentInput.textContent;
-
-    if (label === 'Enter') {
-        // Move to next cell or submit
-        if (currentInput.classList.contains('matrix-cell')) {
-            const rowEl = currentInput.closest('.matrix-wrapper');
-            const grid = rowEl.querySelector('.matrix-grid');
-            const cells = Array.from(grid.querySelectorAll('.matrix-cell'));
-            const currentIndex = cells.indexOf(currentInput);
-            
-            if (currentIndex < cells.length - 1) {
-                // Move to next cell
-                setCurrentInput(cells[currentIndex + 1]);
-            } else {
-                // Done with matrix, try to move to next matrix or submit
-                currentInput.blur();
-            }
-        } else {
-            // Try to submit form
-            currentInput.blur();
-        }
-        hideKeypad();
-    } else if (label === 'C') {
-        currentInput.textContent = '';
-    } else if (label === '←') {
-        const pos = currentInput.selectionStart || currentInput.textContent.length;
-        currentInput.textContent = currentInput.textContent.substring(0, pos - 1) + currentInput.textContent.substring(pos);
-    } else if (label === '±') {
-        if (!value.startsWith('-')) {
-            currentInput.textContent = '-' + value;
-        } else {
-            currentInput.textContent = value.substring(1);
-        }
-    } else {
-        currentInput.textContent = value + label;
-    }
-
-    // Validate numeric input with expression support
-    const parsed = parseNumeric(currentInput.textContent);
-    if (parsed === '' && value !== '' && !/^-?$/.test(value)) {
-        // Highlight invalid input
-        currentInput.style.borderColor = '#e74c3c';
-        setTimeout(() => {
-            currentInput.style.borderColor = '';
-        }, 1000);
     }
 }
 
@@ -181,7 +76,6 @@ function createMatrixRow(index) {
                 if (cell.textContent.trim() === '') {
                     cell.textContent = '';
                 }
-                hideKeypad();
                 updateMatricesFromUI();
                 renderSnapshot();
             });
@@ -198,7 +92,6 @@ function createMatrixRow(index) {
                             if (firstCell) setCurrentInput(firstCell);
                         } else {
                             updateMatricesFromUI();
-                            hideKeypad();
                         }
                     } else {
                         // Move to next cell in row-major order
@@ -214,7 +107,6 @@ function createMatrixRow(index) {
                                 if (firstCell) setCurrentInput(firstCell);
                             } else {
                                 updateMatricesFromUI();
-                                hideKeypad();
                             }
                         } else {
                             const nextCell = grid.querySelector(`.matrix-cell[data-row="${nextI}"][data-col="${finalJ}"]`);
@@ -639,6 +531,5 @@ function initUI() {
 
 // Initialize on DOM ready.
 document.addEventListener('DOMContentLoaded', () => {
-    numericKeypad();
     initUI();
 });

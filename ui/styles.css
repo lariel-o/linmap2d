@@ -702,71 +702,6 @@ header h1 {
     stroke: currentColor;
     fill: none;
 }
-
-/* =========================================
-   Keypad - fixed at bottom-left on desktop, full-width on mobile
-   ========================================= */
-
-.keypad-section {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    padding: 16px;
-    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
-    z-index: 1000;
-    display: none;
-    min-width: 200px;
-    width: calc(100% - 48px);
-    max-width: 300px;
-}
-
-.keypad-section.visible {
-    display: block;
-}
-
-@media (min-width: 1024px) {
-    .keypad-section {
-        bottom: 0;
-        left: 24px;
-        width: auto;
-        max-width: 300px;
-    }
-}
-
-.keypad {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    max-width: 300px;
-}
-
-.keypad button {
-    padding: 16px;
-    font-size: 1rem;
-    border: 1px solid var(--input-border);
-    background-color: var(--card-bg);
-    color: var(--text-color);
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.keypad button:hover {
-    background-color: #f1f5f9;
-}
-
-.keypad button.special {
-    background-color: var(--primary-blue);
-    color: white;
-    border-color: var(--primary-blue);
-}
-
-.keypad button.special:hover {
-    background-color: var(--primary-hover);
-}
-
 /* =========================================
    Responsive
    ========================================= */
@@ -818,14 +753,3 @@ header h1 {
         min-width: auto;
     }
 
-    .keypad-section {
-        bottom: 0;
-        left: 0;
-        right: 0;
-        width: 100%;
-        min-width: 0;
-        max-width: none;
-        border-radius: var(--radius) var(--radius) 0 0;
-        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
-    }
-}
