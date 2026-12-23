@@ -9,56 +9,66 @@
 <body>
     <div id="app">
         <header>
-            <h1>Linmap2D</h1>
+            <div class="header-title">
+                <h1>Linmap2D</h1>
+                <p class="header-subtitle">Interactive 2D Linear Transformations • Animation Tool</p>
+            </div>
+            <div class="header-actions">
+                <button id="reset-all-btn" type="button">Reset All</button>
+                <button id="theme-toggle-btn" type="button" aria-label="Toggle theme">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </div>
         </header>
 
-        <main>
-            <section class="input-section">
-                <h2>Matrices</h2>
-                <div id="matrix-container" class="matrix-container">
-                </div>
-                <button id="add-matrix-btn" type="button">Add Matrix</button>
+        <div class="dashboard">
+            <aside class="sidebar">
+                <section class="card input-section">
+                    <h2>Matrices</h2>
+                    <div id="matrix-container" class="matrix-container"></div>
+                    <button id="add-matrix-btn" type="button">Add Matrix</button>
 
-                <h2>Vector (optional)</h2>
-                <div id="vector-input" class="vector-input">
-                    <label>v = </label>
-                    <div class="vector-wrapper">
-                        <div class="vector-bracket vector-bracket-left">[</div>
-                        <div class="vector-display">
-                            <div class="vector-cell" id="vector-x" contenteditable="true" spellcheck="false" placeholder="x" data-index="0"></div>
-                            <div class="vector-cell" id="vector-y" contenteditable="true" spellcheck="false" placeholder="y" data-index="1"></div>
+                    <h2>Vector (optional)</h2>
+                    <div id="vector-input" class="vector-input">
+                        <label>v = </label>
+                        <div class="vector-wrapper">
+                            <div class="vector-bracket vector-bracket-left">[</div>
+                            <div class="vector-display">
+                                <div class="vector-cell" id="vector-x" contenteditable="true" spellcheck="false" placeholder="x" data-index="0"></div>
+                                <div class="vector-cell" id="vector-y" contenteditable="true" spellcheck="false" placeholder="y" data-index="1"></div>
+                            </div>
+                            <div class="vector-bracket vector-bracket-right">]</div>
                         </div>
-                        <div class="vector-bracket vector-bracket-right">]</div>
                     </div>
-                </div>
-            </section>
+                </section>
 
-            <section class="controls-section">
-                <h2>Controls</h2>
-                <div class="control-group">
-                    <label for="duration-input">Duration (seconds):</label>
-                    <input type="number" id="duration-input" value="2" min="0.1" step="0.1">
-                </div>
+                <section class="card controls-section">
+                    <h2>Controls</h2>
+                    <div class="control-group">
+                        <label for="duration-input">Duration (seconds):</label>
+                        <input type="number" id="duration-input" value="2" min="0.1" step="0.1">
+                    </div>
+                    <div class="control-group button-stack">
+                        <button id="play-step-btn" type="button">Step</button>
+                        <button id="skip-btn" type="button">Skip</button>
+                        <button id="auto-play-btn" type="button">Auto-play</button>
+                        <button id="reset-btn" type="button">Reset</button>
+                    </div>
+                    <div class="animation-type-group">
+                        <label><input type="radio" name="anim-type" value="moving-grid" checked> Moving Grid X Fixed Grid</label>
+                        <label><input type="radio" name="anim-type" value="moving-points"> Moving Points X Fixed Grid</label>
+                        <label><input type="radio" name="anim-type" value="fixed-points"> Moving vectors X Fixed Grid</label>
+                    </div>
+                </section>
+            </aside>
 
-                <div class="control-group button-stack">
-                    <button id="play-step-btn" type="button">Step</button>
-                    <button id="skip-btn" type="button">Skip</button>
-                    <button id="auto-play-btn" type="button">Auto-play</button>
-                    <button id="reset-btn" type="button">Reset</button>
-                </div>
-
-                <div class="animation-type-group">
-                    <label><input type="radio" name="anim-type" value="moving-grid" checked> Moving Grid X Fixed Grid</label>
-                    <label><input type="radio" name="anim-type" value="moving-points"> Moving Points X Fixed Grid</label>
-                    <label><input type="radio" name="anim-type" value="fixed-points"> Moving vectors X Fixed Grid</label>
-                </div>
-            </section>
-
-            <section class="canvas-section">
-                <div id="canvas-container"></div>
-            </section>
-            
-        </main>
+            <main class="main-area">
+                <section class="card canvas-section">
+                    <h2>Cartesian Plane</h2>
+                    <div id="canvas-container"></div>
+                </section>
+            </main>
+        </div>
 
         <section class="keypad-section">
             <h2>Numeric Keypad</h2>

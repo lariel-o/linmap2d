@@ -1,13 +1,48 @@
-/* Base styles for Linmap2D */
+/* =========================================
+   CSS Variables & Themes
+   ========================================= */
 
 :root {
-    --primary-color: #333;
-    --accent-color: #007bff;
-    --background-color: #f5f5f5;
-    --text-color: #222;
-    --border-color: #ddd;
-    --grid-color: #ccc;
+    /* Light theme */
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-color: #1e293b;
+    --muted-text: #64748b;
+    --primary-blue: #0284c7;
+    --primary-hover: #0369a1;
+    --danger: #ef4444;
+    --border: #e2e8f0;
+    --input-border: #cbd5e1;
+    --basis-i: #ef4444;
+    --basis-j: #22c55e;
+    --vector-v: #8b5cf6;
+    --moving-grid: #0284c7;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --radius: 8px;
 }
+
+[data-theme="dark"] {
+    /* Dark theme overrides */
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --text-color: #f8fafc;
+    --muted-text: #94a3b8;
+    --primary-blue: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --danger: #f87171;
+    --border: #334155;
+    --input-border: #475569;
+    --basis-i: #f87171;
+    --basis-j: #4ade80;
+    --vector-v: #a78bfa;
+    --moving-grid: #38bdf8;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --radius: 8px;
+}
+
+/* =========================================
+   Base
+   ========================================= */
 
 * {
     box-sizing: border-box;
@@ -15,146 +50,245 @@
     padding: 0;
 }
 
+html,
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-    background-color: var(--background-color);
+    height: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: var(--bg-color);
     color: var(--text-color);
     line-height: 1.5;
 }
 
 #app {
-    width: 90vw;
-    margin: 0 auto;
-    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 24px;
+    gap: 24px;
     overflow-x: hidden;
 }
 
+/* =========================================
+   Header
+   ========================================= */
+
 header {
-    text-align: center;
-    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+}
+
+.header-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 header h1 {
-    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-color);
+    letter-spacing: -0.025em;
 }
 
-main {
+.header-subtitle {
+    font-size: 0.875rem;
+    color: var(--muted-text);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.header-actions button:hover {
+    border-color: var(--primary-blue);
+    background-color: #f1f5f9;
+}
+
+#theme-toggle-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+}
+
+#theme-toggle-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--text-color);
+}
+
+/* =========================================
+   Dashboard Layout
+   ========================================= */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.main-area {
+    min-width: 0;
+}
+
+/* Desktop: two columns (>= 1024px) */
+@media (min-width: 1024px) {
+    .dashboard {
+        grid-template-columns: 38% 62%;
+        gap: 24px;
+        align-items: start;
+    }
+}
+
+/* =========================================
+   Cards
+   ========================================= */
+
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+}
+
+.card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+}
+
+/* =========================================
+   Matrix Inputs
+   ========================================= */
+
+.matrix-container {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-/* Sections */
-section {
-    background: white;
-    border-radius: 8px;
-    padding: 12px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-section h2 {
-    margin-bottom: 10px;
-    color: var(--primary-color);
-    font-size: 1.15rem;
-}
-
-/* Matrix inputs - inline flow */
-.matrix-container {
-    display: flex;
-    flex-direction: row;
-    gap: 15px;
-    margin-bottom: 15px;
-    align-items: flex-start;
-    flex-wrap: wrap;
-}
-
-/* Matrix wrapper (matrix + brackets) */
 .matrix-wrapper {
     display: flex;
     align-items: stretch;
-    gap: 6px;
+    gap: 8px;
     font-size: 1rem;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
-/* Matrix brackets */
 .matrix-bracket {
-    font-size: 6rem;
+    font-size: 4rem;
     line-height: 1;
-    color: var(--primary-color);
+    color: var(--muted-text);
     display: flex;
     align-items: center;
     justify-content: center;
     height: 100%;
 }
 
-/* Matrix grid for 2x2 layout */
 .matrix-grid {
     display: grid;
-    grid-template-columns: repeat(2, 50px);
-    grid-template-rows: repeat(2, 50px);
+    grid-template-columns: repeat(2, 48px);
+    grid-template-rows: repeat(2, 48px);
     gap: 2px;
 }
 
-/* Matrix cells - contenteditable divs */
 .matrix-cell {
-    width: 50px;
-    height: 50px;
-    padding: 8px;
+    width: 48px;
+    height: 48px;
+    padding: 6px;
     text-align: center;
-    border: 2px solid var(--border-color);
+    border: 2px solid var(--input-border);
     border-radius: 4px;
     font-size: 1rem;
-    background-color: white;
+    background-color: var(--card-bg);
+    color: var(--text-color);
     outline: none;
     cursor: text;
-    position: relative;
-    -webkit-user-select: text;
     user-select: text;
 }
 
-/* Place matrix cells in correct grid positions */
-.matrix-cell[data-row="0"][data-col="0"] { grid-area: 1 / 1; }
-.matrix-cell[data-row="0"][data-col="1"] { grid-area: 1 / 2; }
-.matrix-cell[data-row="1"][data-col="0"] { grid-area: 2 / 1; }
-.matrix-cell[data-row="1"][data-col="1"] { grid-area: 2 / 2; }
-
-/* Placeholder styling */
 .matrix-cell:empty::before {
     content: attr(placeholder);
-    color: #999;
+    color: var(--muted-text);
     pointer-events: none;
 }
 
-/* Focus and active states for matrix cells */
 .matrix-cell:focus {
     outline: none;
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-    background-color: #f0f8ff;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    background-color: #f8fafc;
 }
 
 .matrix-cell.active {
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-    background-color: #f0f8ff;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    background-color: #f8fafc;
 }
 
 .matrix-cell:hover {
-    background-color: #f8f9fa;
+    background-color: #f1f5f9;
 }
 
-/* Edge cell border radius for cleaner grid appearance */
-.matrix-cell.matrix-cell-0 { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
-.matrix-cell.matrix-cell-1 { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-.matrix-cell.matrix-cell-2 { border-top-left-radius: 4px; border-top-right-radius: 4px; }
-.matrix-cell.matrix-cell-3 { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; }
+#add-matrix-btn {
+    align-self: flex-start;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
 
-/* Vector input - column vector display */
+#add-matrix-btn:hover {
+    border-color: var(--primary-blue);
+    background-color: #f1f5f9;
+}
+
+/* =========================================
+   Vector Input
+   ========================================= */
+
 .vector-input {
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     margin-bottom: 20px;
 }
@@ -162,14 +296,13 @@ section h2 {
 .vector-wrapper {
     display: flex;
     align-items: stretch;
-    gap: 6px;
+    gap: 8px;
 }
 
-/* Vector brackets */
 .vector-bracket {
-    font-size: 5rem;
+    font-size: 3.5rem;
     line-height: 1;
-    color: var(--primary-color);
+    color: var(--muted-text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -187,145 +320,114 @@ section h2 {
 .vector-cell {
     width: 40px;
     height: 40px;
-    padding: 6px;
+    padding: 4px;
     text-align: center;
-    border: 2px solid var(--border-color);
+    border: 2px solid var(--input-border);
     border-radius: 4px;
-    font-size: 1rem;
-    background-color: white;
+    font-size: 0.95rem;
+    background-color: var(--card-bg);
+    color: var(--text-color);
     outline: none;
     cursor: text;
-    position: relative;
-    -webkit-user-select: text;
     user-select: text;
 }
 
-/* Placeholder styling */
 .vector-cell:empty::before {
     content: attr(placeholder);
-    color: #999;
+    color: var(--muted-text);
     pointer-events: none;
 }
 
-/* Focus and active states for vector cells */
 .vector-cell:focus {
     outline: none;
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-    background-color: #f0f8ff;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    background-color: #f8fafc;
 }
 
 .vector-cell.active {
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-    background-color: #f0f8ff;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    background-color: #f8fafc;
 }
 
 .vector-cell:hover {
-    background-color: #f8f9fa;
+    background-color: #f1f5f9;
 }
 
-/* Edge cell border radius for vector cells */
-.vector-cell {
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
-}
-
-/* First vector cell (x) has top corners */
-.vector-cell#vector-x {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-/* Second vector cell (y) has bottom corners */
-.vector-cell#vector-y {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-}
-
-/* Control Panel */
-.controls-section {
-    margin-top: 10px;
-    position: relative;
-}
+/* =========================================
+   Controls
+   ========================================= */
 
 .control-group {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .control-group label {
+    font-size: 0.875rem;
     font-weight: 500;
+    color: var(--muted-text);
+    min-width: 130px;
 }
 
 .control-group input {
     width: 80px;
     padding: 8px 12px;
-    border: 2px solid var(--border-color);
+    border: 2px solid var(--input-border);
     border-radius: 6px;
-    font-size: 0.95rem;
-    background-color: #fafafa;
+    font-size: 0.9rem;
+    background-color: var(--card-bg);
+    color: var(--text-color);
 }
 
 .control-group input:focus {
     outline: none;
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
-    background-color: white;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    background-color: var(--card-bg);
 }
 
 .control-group.button-stack {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
 }
 
 .control-group.button-stack button {
-    width: 140px;
-    padding: 14px 20px;
-    font-size: 1rem;
-    text-align: center;
+    flex: 1;
+    min-width: 90px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--primary-blue);
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
 }
 
 .control-group.button-stack button:hover {
-    background-color: #0056b3;
+    background-color: var(--primary-hover);
 }
 
-.control-group button {
-    padding: 8px 16px;
-    border: none;
-    background-color: var(--accent-color);
-    color: white;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.9rem;
+.control-group.button-stack button#reset-btn {
+    background-color: var(--danger);
 }
 
-.control-group button:hover {
-    background-color: #0056b3;
+.control-group.button-stack button#reset-btn:hover {
+    background-color: #dc2626;
 }
 
-.control-group button:active {
-    transform: scale(0.98);
-}
-
-/* Animation type selector - top-right corner */
 .animation-type-group {
     display: flex;
-    position: absolute;
-    top: 10px;
-    right: 12px;
     flex-direction: column;
-    gap: 6px;
-    background: white;
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    z-index: 5;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 .animation-type-group label {
@@ -333,41 +435,50 @@ section h2 {
     align-items: center;
     gap: 8px;
     cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-color);
 }
 
 .animation-type-group input[type="radio"] {
     cursor: pointer;
+    accent-color: var(--primary-blue);
 }
 
-/* Canvas section */
+/* =========================================
+   Canvas Section
+   ========================================= */
+
 .canvas-section {
     display: flex;
-    justify-content: center;
-    margin-bottom: 10px;
+    flex-direction: column;
+    gap: 12px;
 }
 
 #canvas-container {
     width: 100%;
-    max-width: 1800px;
+    min-height: 400px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
 }
 
-/* Add matrix button */
-#add-matrix-btn {
-    align-self: flex-start;
-    margin-top: 10px;
-}
+/* =========================================
+   Keypad
+   ========================================= */
 
-/* Floating Numeric Keypad */
 .keypad-section {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background: white;
-    border-radius: 8px;
-    padding: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     z-index: 1000;
     display: none;
+    min-width: 280px;
 }
 
 .keypad-section.visible {
@@ -377,35 +488,93 @@ section h2 {
 .keypad {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    gap: 8px;
     max-width: 300px;
 }
 
 .keypad button {
-    padding: 20px;
-    font-size: 1.2rem;
-    border: 1px solid var(--border-color);
-    background-color: white;
+    padding: 16px;
+    font-size: 1rem;
+    border: 1px solid var(--input-border);
+    background-color: var(--card-bg);
+    color: var(--text-color);
     border-radius: 6px;
     cursor: pointer;
 }
 
 .keypad button:hover {
-    background-color: #e8e8e8;
+    background-color: #f1f5f9;
 }
 
 .keypad button.special {
-    background-color: var(--accent-color);
+    background-color: var(--primary-blue);
     color: white;
+    border-color: var(--primary-blue);
 }
 
 .keypad button.special:hover {
-    background-color: #0056b3;
+    background-color: var(--primary-hover);
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .keypad {
+/* =========================================
+   Responsive
+   ========================================= */
+
+@media (max-width: 1023px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
         max-width: 100%;
+    }
+
+    .main-area {
+        max-width: 100%;
+    }
+
+    #canvas-container {
+        min-height: 350px;
+    }
+}
+
+@media (max-width: 640px) {
+    #app {
+        padding: 12px;
+        gap: 16px;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .control-group.button-stack {
+        flex-direction: column;
+    }
+
+    .control-group.button-stack button {
+        width: 100%;
+    }
+
+    .control-group label {
+        min-width: auto;
+    }
+
+    .keypad-section {
+        bottom: 12px;
+        right: 12px;
+        left: 12px;
+        min-width: auto;
+    }
+
+    .keypad {
+        grid-template-columns: repeat(4, 1fr);
     }
 }
