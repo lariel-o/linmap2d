@@ -328,6 +328,11 @@ function setupControls(simulation) {
             simulation.reset();
             document.getElementById('play-step-btn').textContent = 'Step';
             simulation.animationType = e.target.dataset.type;
+
+            // Sync .active class to the clicked pill
+            document.querySelectorAll('.viz-mode-tab').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+
             renderSnapshot();
             updateProgressBar();
         });
@@ -519,7 +524,8 @@ function initUI() {
     const vizTabs = document.querySelectorAll('.viz-mode-tab');
     const initialType = simulationInstance.animationType || 'moving-grid';
     vizTabs.forEach(tab => {
-        tab.classList.toggle('active', tab.dataset.type === initialType);
+        tab.classList.remove('active');
+        if (tab.dataset.type === initialType) tab.classList.add('active');
     });
     
     // Initial render (shows axes, basis vectors, grid)
