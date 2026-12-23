@@ -423,25 +423,190 @@ header h1 {
     background-color: #dc2626;
 }
 
-.animation-type-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
+/* Duration control: slider + inline badge */
+.control-group.duration-control {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
-.animation-type-group label {
+.control-group.duration-control .duration-wrapper {
     display: flex;
     align-items: center;
     gap: 8px;
-    cursor: pointer;
-    font-size: 0.875rem;
-    color: var(--text-color);
+    flex: 1;
 }
 
-.animation-type-group input[type="radio"] {
+.control-group.duration-control #duration-slider {
+    flex: 1;
+    width: auto;
     cursor: pointer;
-    accent-color: var(--primary-blue);
+}
+
+.control-group.duration-control .duration-badge {
+    min-width: 50px;
+    padding: 4px 8px;
+    border: 2px solid var(--input-border);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    white-space: nowrap;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.control-group.duration-control .duration-badge.highlight {
+    border-color: var(--primary-blue);
+    background-color: rgba(2, 132, 199, 0.15);
+    color: var(--primary-blue);
+}
+
+/* Unified horizontal button row */
+.control-group.button-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+}
+
+.control-group.button-row .btn-icon-primary {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border: 2px solid var(--primary-blue);
+    border-radius: 6px;
+    background-color: var(--primary-blue);
+    color: white;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.control-group.button-row .btn-icon-primary:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(0);
+}
+
+.control-group.button-row .btn-icon-outline {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--muted-text);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.control-group.button-row .btn-icon-outline:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    background-color: rgba(2, 132, 199, 0.08);
+}
+
+.control-group.button-row .btn-icon-outline:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+.control-group.button-row .btn-icon-reset {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border: 2px solid var(--danger);
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--danger);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.control-group.button-row .btn-icon-reset:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+    background-color: rgba(220, 38, 38, 0.08);
+}
+
+/* Animation progress bar */
+.animation-progress {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.animation-progress label {
+    font-size: 0.875rem;
+    color: var(--muted-text);
+    white-space: nowrap;
+}
+
+.animation-progress span {
+    color: var(--text-color);
+    font-family: 'SF Mono', 'monospace';
+}
+
+.animation-progress .progress-bar {
+    flex: 1;
+    min-width: 200px;
+    height: 8px;
+    background-color: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-left: 4px;
+}
+
+.animation-progress .progress-fill {
+    height: 100%;
+    background-color: var(--primary-blue);
+    width: 0%;
+    transition: width 0.1s linear;
+}
+
+/* Visualization mode segmented control */
+.viz-mode-segmented {
+    display: flex;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+.viz-mode-tab {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.825rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.viz-mode-tab.active {
+    background-color: var(--primary-blue);
+    color: white;
+}
+
+.viz-mode-tab:not(.active) {
+    background-color: var(--border);
+    color: var(--muted-text);
+}
+
+.viz-mode-tab:not(.active):hover:not(.active) {
+    background-color: #f1f5f9;
+    color: var(--text-color);
 }
 
 /* =========================================

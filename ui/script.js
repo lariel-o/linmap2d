@@ -309,10 +309,16 @@ function renderSnapshot() {
 // Animation frame ID for render loop
 let renderLoopId = null;
 
+// Animation progress tracking
+let totalSteps = 1;
+let currentStep = 0;
+let currentT = 0;
+
 // Starts the continuous render loop (independent of simulation playback)
 function startRenderLoop() {
     function loop() {
         renderSnapshot();
+        updateProgressBar();
         renderLoopId = requestAnimationFrame(loop);
     }
     loop();
@@ -326,8 +332,41 @@ function stopRenderLoop() {
     }
 }
 
-// Setup control button event handlers.
+// Update the animation progress bar UI.
+function updateProgressBar() {
+    const stepDisplay = document.getElementById('progress-step');
+    const tDisplay = document.getElementById('progress-t');
+    const progressBar = document.getElementById('progress-bar');
+    const progressFill = document.getElementById('progress-fill');
+
+    if (simulationInstance.isPlaying || simulationInstance.isAutoPlay) {
+        // During playback, compute progress based on elapsed time
+        const elapsed = (performance.now() - simulationInstance.startTime) / 1000;
+        const duration = simulationInstance.durationSec || 2;
+        const progress = Math.min((elapsed / duration) % 1, 1);
+        currentT = progress;
+        const percent = Math.round(progress * 100);
+        progressFill.style.width = `${percent}%`;
+        tDisplay.textContent = `t = ${progress.toFixed(2)}`;
+        // Step display depends on whether we're stepping or auto-playing
+        if (simulationInstance.isAutoPlay) {
+            stepDisplay.textContent = `Auto-play`;
+        } else {
+            stepDisplay.textContent = `Step ${simulationInstance.currentMatrixIndex + 1} of ${simulationInstance.matrices.length}`;
+        }
+    } else {
+        // When not playing, show resting state
+        const total = Math.max(simulationInstance.matrices.length, 1);
+        stepDisplay.textContent = `Step ${simulationInstance.currentMatrixIndex + 1} of ${total}`;
+        tDisplay.textContent = `t = ${currentT.toFixed(2)}`;
+        progressFill.style.width = `${Math.round(currentT * 100)}%`;
+    }
+}
+
 function setupControls(simulation) {
+    const durationSlider = document.getElementById('duration-slider');
+    const durationBadge = document.getElementById('duration-badge');
+
     document.getElementById('reset-btn').addEventListener('click', () => {
         updateMatricesFromUI();
         const x = parseNumeric(document.getElementById('vector-x').textContent);
@@ -338,7 +377,10 @@ function setupControls(simulation) {
         simulation.isPlaying = false;
         document.getElementById('play-step-btn').textContent = 'Step';
         document.getElementById('auto-play-btn').textContent = 'Auto-play';
+        durationSlider.value = simulation.durationSec || 2;
+        durationBadge.textContent = (simulation.durationSec || 2).toFixed(1);
         renderSnapshot();
+        updateProgressBar();
     });
 
     document.getElementById('auto-play-btn').addEventListener('click', (e) => {
@@ -353,11 +395,13 @@ function setupControls(simulation) {
             simulation.stop();
         }
         renderSnapshot();
+        updateProgressBar();
     });
 
     document.getElementById('skip-btn').addEventListener('click', () => {
         simulation.next();
         renderSnapshot();
+        updateProgressBar();
     });
 
     document.getElementById('play-step-btn').addEventListener('click', () => {
@@ -369,22 +413,30 @@ function setupControls(simulation) {
             document.getElementById('play-step-btn').textContent = 'Pause';
         }
         renderSnapshot();
+        updateProgressBar();
     });
 
-    // Duration input
-    document.getElementById('duration-input').addEventListener('change', (e) => {
-        simulation.durationSec = parseFloat(e.target.value) || 2;
+    // Duration input: sync slider and badge
+    durationSlider.addEventListener('input', (e) => {
+        const value = parseFloat(e.target.value) || 2;
+        simulation.durationSec = value;
+        durationBadge.textContent = value.toFixed(1);
         renderSnapshot();
     });
 
-    // Animation type
-    document.querySelectorAll('input[name="anim-type"]').forEach(radio => {
-        radio.addEventListener('change', (e) => {
+    // Initialize badge from simulation duration
+    durationBadge.textContent = (simulation.durationSec || 2).toFixed(1);
+    durationSlider.value = simulation.durationSec || 2;
+
+    // Animation type segmented control (replaces radio buttons)
+    document.querySelectorAll('.viz-mode-tab').forEach(tab => {
+        tab.addEventListener('click', (e) => {
             simulation.stop();
             simulation.reset();
             document.getElementById('play-step-btn').textContent = 'Step';
-            simulation.animationType = e.target.value;
+            simulation.animationType = e.target.dataset.type;
             renderSnapshot();
+            updateProgressBar();
         });
     });
 
@@ -446,6 +498,13 @@ function initUI() {
     
     // Set initial matrices in simulation
     system.simulation.matrices = collectMatrices();
+    
+    // Initialize viz mode segmented control to match simulation animationType
+    const vizTabs = document.querySelectorAll('.viz-mode-tab');
+    const initialType = simulationInstance.animationType || 'moving-grid';
+    vizTabs.forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.type === initialType);
+    });
     
     // Initial render (shows axes, basis vectors, grid)
     renderSnapshot();
