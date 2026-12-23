@@ -40,7 +40,8 @@ const numericKeypad = () => {
     });
 
     // Hide keypad by default
-    document.querySelector('.keypad-section').style.display = 'none';
+    // Keypad visibility is controlled via the .visible CSS class only
+
 };
 
 // Current input field being edited.
@@ -465,6 +466,127 @@ function setupControls(simulation) {
     document.getElementById('vector-y').addEventListener('blur', updateVectorAndRender);
 }
 
+// Initialize header buttons
+function setupHeaderButtons(simulation, renderer) {
+    // #reset-all-btn: stops playback, resets Simulation, clears matrices, vector, view
+    document.getElementById("reset-all-btn").addEventListener("click", () => {
+        simulation.stop();
+        simulation.reset();
+        renderer.recenter(); // resets zoom to default [-10, 10]
+        renderer.gridVisible = true; // ensure grid is visible in reset state
+        // Clear matrices pipeline back to identity
+        simulation.matrices = [];
+        simulation.accumulatedMatrix = [[1, 0], [0, 1]];
+        simulation.currentMatrixIndex = 0;
+        simulation.snapshot = null;
+        simulation.isPlaying = false;
+        simulation.isAutoPlay = false;
+        document.getElementById("play-step-btn").textContent = "Step";
+        document.getElementById("auto-play-btn").textContent = "Auto-play";
+        // Clear matrix UI back to single identity matrix
+        const matrixContainer = document.getElementById('matrix-container');
+        matrixContainer.innerHTML = '';
+        matrixContainer.appendChild(createMatrixRow(0));
+        // Clear vector input
+        document.getElementById("vector-x").textContent = "";
+        document.getElementById("vector-y").textContent = "";
+        // Reset simulation vector
+        simulation.setVector('', '');
+        // Reset viz mode to default
+        simulation.animationType = 'moving-grid';
+        document.querySelectorAll('.viz-mode-tab').forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.type === 'moving-grid');
+        });
+        // Re-render identity state
+        renderer.render({
+            vector: null,
+            targetMatrix: [[1, 0], [0, 1]],
+            t: 0,
+            animationType: "moving-grid",
+            previousMatrix: [[1, 0], [0, 1]]
+        });
+        updateRangeBadge(renderer);
+        updateProgressBar();
+    });
+
+    // #theme-toggle-btn: toggles dark mode
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    const htmlElem = document.documentElement;
+    const theme = localStorage.getItem("theme") || "light";
+    htmlElem.setAttribute("data-theme", theme);
+    let isDark = theme === "dark";
+    updateThemeIcons(isDark);
+
+    themeToggleBtn.addEventListener("click", () => {
+        isDark = !isDark;
+        htmlElem.setAttribute("data-theme", isDark ? "dark" : "light");
+        // Persist preference
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+        // Update SVG icons
+        updateThemeIcons(isDark);
+        // Refresh renderer colors from new CSS variables
+        renderer.refreshColors();
+    });
+}
+
+/**
+ * Updates the theme toggle button icons based on current theme.
+ * @param {boolean} isDark - True if dark mode is active
+ */
+function updateThemeIcons(isDark) {
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    const sunIcon = themeToggleBtn.querySelector('.theme-icon-sun');
+    const moonIcon = themeToggleBtn.querySelector('.theme-icon-moon');
+    if (sunIcon && moonIcon) {
+        sunIcon.style.display = isDark ? 'block' : 'none';
+        moonIcon.style.display = isDark ? 'none' : 'block';
+    }
+}
+
+/**
+ * Updates the range badge in the Cartesian Plane card header.
+ * @param {Renderer} renderer - The renderer instance
+ */
+function updateRangeBadge(renderer) {
+    const badge = document.getElementById('range-badge');
+    if (badge && renderer) {
+        const [min, max] = renderer.getVisibleRange();
+        badge.textContent = `[${min}, ${max}] visible`;
+    }
+}
+
+/**
+ * Sets up canvas view controls (zoom, recenter, grid toggle).
+ * @param {Renderer} renderer - The renderer instance
+ */
+function setupCanvasControls(renderer) {
+    document.getElementById('zoom-in').addEventListener('click', () => {
+        renderer.zoomIn();
+        updateRangeBadge(renderer);
+        renderSnapshot();
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+        renderer.zoomOut();
+        updateRangeBadge(renderer);
+        renderSnapshot();
+    });
+
+    document.getElementById('recenter').addEventListener('click', () => {
+        renderer.recenter();
+        updateRangeBadge(renderer);
+        renderSnapshot();
+    });
+
+    document.getElementById('toggle-grid').addEventListener('click', () => {
+        renderer.toggleGrid();
+        renderSnapshot();
+    });
+
+    // Initial badge update
+    updateRangeBadge(renderer);
+}
+
 // Initialize the UI state.
 function initUI() {
     const matrixContainer = document.getElementById('matrix-container');
@@ -495,6 +617,8 @@ function initUI() {
     
     // Setup control handlers
     setupControls(system.simulation);
+    setupHeaderButtons(system.simulation, system.renderer);
+    setupCanvasControls(system.renderer);
     
     // Set initial matrices in simulation
     system.simulation.matrices = collectMatrices();

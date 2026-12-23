@@ -8,27 +8,42 @@ import {
 } from './math.js';
 
 // Default canvas size (responsive, capped)
-const BASE_SIZE = 1500;
-const MIN_SIZE = 800;
 const MAX_SIZE = 1800;
 
 // Arrowhead geometry constants
 const ARROW_HEAD_LENGTH = 10;
 const ARROW_HEAD_ANGLE = Math.PI / 6; // 30 degrees
 
-// Colors
-const COLORS = {
-    axis: '#333',
-    grid: '#e0e0e0',
-    movingGrid: '#007bff',
-    basisI: '#e74c3c',
-    basisJ: '#27ae60',
-    vector: '#8e44ad',
-    point: '#f39c12',
-    text: '#333',
-    movingPoint: '#e67e22',
-    movingVector: '#2ecc71'
+// Default zoom multiplier: 1 = [-10, 10] visible range
+const DEFAULT_ZOOM = 1;
+
+// Color keys map to CSS custom properties (read dynamically at render time)
+const COLOR_KEYS = {
+    axis: '--axis-color',
+    grid: '--grid-color',
+    movingGrid: '--moving-grid',
+    basisI: '--basis-i',
+    basisJ: '--basis-j',
+    vector: '--vector-v',
+    point: '--point-color',
+    text: '--text-color',
+    movingPoint: '--moving-point-color',
+    movingVector: '--moving-vector-color'
 };
+
+/**
+ * Resolves a CSS custom property to a usable color string.
+ * Falls back to a reasonable default if the property is not defined.
+ * @param {CanvasRenderingContext2D} ctx - Canvas context (used to measure computed style)
+ * @param {string} varName - CSS variable name (e.g., '--basis-i')
+ * @param {string} fallback - Fallback color
+ * @returns {string} Resolved color
+ */
+function resolveColor(ctx, varName, fallback) {
+    const root = document.documentElement;
+    const computed = getComputedStyle(root).getPropertyValue(varName).trim();
+    return computed || fallback;
+}
 
 /**
  * Renderer manages the drawing canvas and renders each frame snapshot.
@@ -45,6 +60,8 @@ export class Renderer {
         this.scale = 1; // pixels per unit
         this.size = 0; // canvas pixel size (width = height)
         this.dpr = window.devicePixelRatio || 1;
+        this.zoom = DEFAULT_ZOOM; // zoom multiplier for visible range
+        this.gridVisible = true; // toggle grid visibility
 
         this.initCanvas();
         this.bindResize();
@@ -54,6 +71,7 @@ export class Renderer {
      * Initializes the canvas element and drawing context.
      */
     initCanvas() {
+        this.containerRect = this.container.getBoundingClientRect();
         this.canvas = document.createElement('canvas');
         this.canvas.style.display = 'block';
         this.canvas.style.margin = '0 auto';
@@ -71,19 +89,19 @@ export class Renderer {
 
     /**
      * Resizes canvas based on container/viewport, maintaining square aspect.
-     * Uses metric-based sizing (not fixed 80vw).
+     * Uses metric-based sizing (not fixed 80vw). No minimum size floor.
      */
     resize() {
         const containerRect = this.container.getBoundingClientRect();
         const availableWidth = containerRect.width || window.innerWidth;
         const availableHeight = containerRect.height || window.innerHeight;
 
-        // Use the smaller dimension, clamped to min/max
+        // Use the smaller dimension, clamped to max (no MIN_SIZE floor)
         let size = Math.min(availableWidth, availableHeight, MAX_SIZE);
-        size = Math.max(size, MIN_SIZE);
 
         this.size = size;
-        this.scale = size / 20; // 20 units visible (±10 in each direction)
+        this.scale = (size / 20) * this.zoom; // 20 units visible (±10 in each direction), scaled by zoom
+        this.containerRect = containerRect;
 
         // Set actual canvas size (accounting for DPR)
         this.canvas.width = size * this.dpr;
@@ -93,6 +111,57 @@ export class Renderer {
 
         // Scale context for high DPI
         this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
+
+    /**
+     * Zooms in: decreases zoom multiplier, showing fewer units (more detail).
+     * Clamped to min zoom of 0.5 (visible range [-5, 5]).
+     */
+    zoomIn() {
+        this.zoom = Math.max(0.5, this.zoom - 0.1);
+        this.resize();
+    }
+
+    /**
+     * Zooms out: increases zoom multiplier, showing more units (less detail).
+     * Clamped to max zoom of 2 (visible range [-20, 20]).
+     */
+    zoomOut() {
+        this.zoom = Math.min(2, this.zoom + 0.1);
+        this.resize();
+    }
+
+    /**
+     * Resets zoom to default (visible range [-10, 10]).
+     */
+    recenter() {
+        this.zoom = DEFAULT_ZOOM;
+        this.resize();
+    }
+
+    /**
+     * Returns the current visible coordinate range as [min, max].
+     * @returns {[number, number]} Visible range
+     */
+    getVisibleRange() {
+        const halfRange = 10 * this.zoom; // default half-range is 10
+        return [-halfRange, halfRange];
+    }
+
+    /**
+     * Toggles grid visibility.
+     */
+    toggleGrid() {
+        this.gridVisible = !this.gridVisible;
+        this.render();
+    }
+
+    /**
+     * Refreshes colors from CSS custom properties and re-renders.
+     * Call this after theme changes.
+     */
+    refreshColors() {
+        this.render();
     }
 
     /**
@@ -183,17 +252,20 @@ export class Renderer {
         const vStart = this.toScreen(0, -maxVal);
         const vEnd = this.toScreen(0, maxVal);
 
+        const axisColor = resolveColor(ctx, COLOR_KEYS.axis, '#333');
+        const textColor = resolveColor(ctx, COLOR_KEYS.text, '#333');
+
         // X-axis
-        this.drawArrow(ctx, start.x, start.y, end.x, end.y, COLORS.axis, 2);
-        this.drawLabel(ctx, 'x', end.x - 15, end.y + 20, COLORS.axis);
+        this.drawArrow(ctx, start.x, start.y, end.x, end.y, axisColor, 2);
+        this.drawLabel(ctx, 'x', end.x - 15, end.y + 20, axisColor);
 
         // Y-axis
-        this.drawArrow(ctx, vStart.x, vStart.y, vEnd.x, vEnd.y, COLORS.axis, 2);
-        this.drawLabel(ctx, 'y', vEnd.x + 15, vEnd.y + 5, COLORS.axis);
+        this.drawArrow(ctx, vStart.x, vStart.y, vEnd.x, vEnd.y, axisColor, 2);
+        this.drawLabel(ctx, 'y', vEnd.x + 15, vEnd.y + 5, axisColor);
 
         // Origin label
         const origin = this.toScreen(0, 0);
-        this.drawLabel(ctx, 'O', origin.x + 5, origin.y + 18, COLORS.text);
+        this.drawLabel(ctx, 'O', origin.x + 5, origin.y + 18, textColor);
     }
 
     /**
@@ -201,11 +273,14 @@ export class Renderer {
      * @param {number} spacing - Grid spacing in math units (default 1)
      */
     drawGrid(spacing = 1) {
+        if (!this.gridVisible) return;
         const ctx = this.ctx;
         const maxVal = 10;
         const step = spacing;
 
-        ctx.strokeStyle = COLORS.grid;
+        const gridColor = resolveColor(ctx, COLOR_KEYS.grid, '#e0e0e0');
+
+        ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
 
         // Vertical lines
@@ -237,11 +312,14 @@ export class Renderer {
      * @param {number} spacing - Grid spacing in math units
      */
     drawMovingGrid(matrix, spacing = 1) {
+        if (!this.gridVisible) return;
         const ctx = this.ctx;
         const maxVal = 10;
         const step = spacing;
 
-        ctx.strokeStyle = COLORS.movingGrid;
+        const movingGridColor = resolveColor(ctx, COLOR_KEYS.movingGrid, '#007bff');
+
+        ctx.strokeStyle = movingGridColor;
         ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 5]);
 
@@ -298,14 +376,17 @@ export class Renderer {
         const iTrans = multiplyVec(currentMatrix, iOrig);
         const jTrans = multiplyVec(currentMatrix, jOrig);
 
+        const basisIColor = resolveColor(ctx, COLOR_KEYS.basisI, '#e74c3c');
+        const basisJColor = resolveColor(ctx, COLOR_KEYS.basisJ, '#27ae60');
+
         // Draw reference i (faint, dashed)
         const iOrigStart = this.toScreen(0, 0);
         const iOrigEnd = this.toScreen(iOrig[0], iOrig[1]);
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = COLORS.basisI;
+        ctx.strokeStyle = basisIColor;
         ctx.lineWidth = 1.5;
         ctx.globalAlpha = 0.4;
-        this.drawArrow(ctx, iOrigStart.x, iOrigStart.y, iOrigEnd.x, iOrigEnd.y, COLORS.basisI, 1.5);
+        this.drawArrow(ctx, iOrigStart.x, iOrigStart.y, iOrigEnd.x, iOrigEnd.y, basisIColor, 1.5);
         ctx.globalAlpha = 1;
         ctx.setLineDash([]);
 
@@ -313,24 +394,24 @@ export class Renderer {
         const jOrigStart = this.toScreen(0, 0);
         const jOrigEnd = this.toScreen(jOrig[0], jOrig[1]);
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = COLORS.basisJ;
+        ctx.strokeStyle = basisJColor;
         ctx.lineWidth = 1.5;
         ctx.globalAlpha = 0.4;
-        this.drawArrow(ctx, jOrigStart.x, jOrigStart.y, jOrigEnd.x, jOrigEnd.y, COLORS.basisJ, 1.5);
+        this.drawArrow(ctx, jOrigStart.x, jOrigStart.y, jOrigEnd.x, jOrigEnd.y, basisJColor, 1.5);
         ctx.globalAlpha = 1;
         ctx.setLineDash([]);
 
         // Draw transformed i (solid, prominent)
         const iTransStart = this.toScreen(0, 0);
         const iTransEnd = this.toScreen(iTrans[0], iTrans[1]);
-        this.drawArrow(ctx, iTransStart.x, iTransStart.y, iTransEnd.x, iTransEnd.y, COLORS.basisI, 3);
-        this.drawLabel(ctx, 'i', iTransEnd.x + 8, iTransEnd.y - 5, COLORS.basisI);
+        this.drawArrow(ctx, iTransStart.x, iTransStart.y, iTransEnd.x, iTransEnd.y, basisIColor, 3);
+        this.drawLabel(ctx, 'i', iTransEnd.x + 8, iTransEnd.y - 5, basisIColor);
 
         // Draw transformed j (solid, prominent)
         const jTransStart = this.toScreen(0, 0);
         const jTransEnd = this.toScreen(jTrans[0], jTrans[1]);
-        this.drawArrow(ctx, jTransStart.x, jTransStart.y, jTransEnd.x, jTransEnd.y, COLORS.basisJ, 3);
-        this.drawLabel(ctx, 'j', jTransEnd.x + 8, jTransEnd.y + 5, COLORS.basisJ);
+        this.drawArrow(ctx, jTransStart.x, jTransStart.y, jTransEnd.x, jTransEnd.y, basisJColor, 3);
+        this.drawLabel(ctx, 'j', jTransEnd.x + 8, jTransEnd.y + 5, basisJColor);
     }
 
     /**
@@ -344,8 +425,10 @@ export class Renderer {
         const start = this.toScreen(0, 0);
         const end = this.toScreen(vector[0], vector[1]);
 
-        this.drawArrow(ctx, start.x, start.y, end.x, end.y, COLORS.vector, 3);
-        this.drawLabel(ctx, 'v', end.x + 8, end.y - 8, COLORS.vector);
+        const vectorColor = resolveColor(ctx, COLOR_KEYS.vector, '#8e44ad');
+
+        this.drawArrow(ctx, start.x, start.y, end.x, end.y, vectorColor, 3);
+        this.drawLabel(ctx, 'v', end.x + 8, end.y - 8, vectorColor);
     }
 
     /**
@@ -358,7 +441,9 @@ export class Renderer {
         const maxVal = 10;
         const step = spacing;
 
-        ctx.fillStyle = COLORS.movingPoint;
+        const movingPointColor = resolveColor(ctx, COLOR_KEYS.movingPoint, '#e67e22');
+
+        ctx.fillStyle = movingPointColor;
 
         for (let x = -maxVal; x <= maxVal; x += step) {
             for (let y = -maxVal; y <= maxVal; y += step) {
@@ -384,8 +469,10 @@ export class Renderer {
         const step = spacing;
         const origin = this.toScreen(0, 0);
 
-        ctx.fillStyle = COLORS.movingVector;
-        ctx.strokeStyle = COLORS.movingVector;
+        const movingVectorColor = resolveColor(ctx, COLOR_KEYS.movingVector, '#2ecc71');
+
+        ctx.fillStyle = movingVectorColor;
+        ctx.strokeStyle = movingVectorColor;
 
         for (let x = -maxVal; x <= maxVal; x += step) {
             for (let y = -maxVal; y <= maxVal; y += step) {
@@ -428,7 +515,9 @@ export class Renderer {
         const maxVal = 10;
         const step = spacing;
 
-        ctx.fillStyle = COLORS.point;
+        const pointColor = resolveColor(ctx, COLOR_KEYS.point, '#f39c12');
+
+        ctx.fillStyle = pointColor;
 
         for (let x = -maxVal; x <= maxVal; x += step) {
             for (let y = -maxVal; y <= maxVal; y += step) {

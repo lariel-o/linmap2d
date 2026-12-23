@@ -17,6 +17,11 @@
     --basis-j: #22c55e;
     --vector-v: #8b5cf6;
     --moving-grid: #0284c7;
+    --axis-color: #333;
+    --grid-color: #e0e0e0;
+    --point-color: #f39c12;
+    --moving-point-color: #e67e22;
+    --moving-vector-color: #2ecc71;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     --radius: 8px;
 }
@@ -36,6 +41,11 @@
     --basis-j: #4ade80;
     --vector-v: #a78bfa;
     --moving-grid: #38bdf8;
+    --axis-color: #e2e8f0;
+    --grid-color: #334155;
+    --point-color: #fbbf24;
+    --moving-point-color: #fb923c;
+    --moving-vector-color: #4ade80;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --radius: 8px;
 }
@@ -621,7 +631,9 @@ header h1 {
 
 #canvas-container {
     width: 100%;
-    min-height: 400px;
+    aspect-ratio: 1 / 1;
+    min-height: 300px;
+    max-height: 1800px;
     background-color: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -629,25 +641,78 @@ header h1 {
 }
 
 /* =========================================
-   Keypad
+   Canvas Controls (inside card header)
+   ========================================= */
+
+.canvas-controls {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+}
+
+.ctrl-btn {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    font-size: 0.875rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.ctrl-btn:hover {
+    border-color: var(--primary-blue);
+    background-color: rgba(2, 132, 199, 0.08);
+    color: var(--primary-blue);
+}
+
+.ctrl-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+}
+
+/* =========================================
+   Keypad - fixed at bottom-left on desktop, full-width on mobile
    ========================================= */
 
 .keypad-section {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 0;
+    left: 0;
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 0 var(--radius) var(--radius) 0;
     padding: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
     z-index: 1000;
     display: none;
-    min-width: 280px;
+    min-width: 200px;
+    width: calc(100% - 48px);
+    max-width: 300px;
 }
 
 .keypad-section.visible {
     display: block;
+}
+
+@media (min-width: 1024px) {
+    .keypad-section {
+        bottom: 0;
+        left: 24px;
+        width: auto;
+        max-width: 300px;
+    }
 }
 
 .keypad {
@@ -733,13 +798,13 @@ header h1 {
     }
 
     .keypad-section {
-        bottom: 12px;
-        right: 12px;
-        left: 12px;
-        min-width: auto;
-    }
-
-    .keypad {
-        grid-template-columns: repeat(4, 1fr);
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        border-radius: var(--radius) var(--radius) 0 0;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
     }
 }

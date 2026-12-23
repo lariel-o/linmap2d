@@ -16,7 +16,9 @@
             <div class="header-actions">
                 <button id="reset-all-btn" type="button">Reset All</button>
                 <button id="theme-toggle-btn" type="button" aria-label="Toggle theme">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <!-- Light mode: show moon (switch to dark); Dark mode: show sun (switch to light) -->
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 </button>
             </div>
         </header>
@@ -81,7 +83,21 @@
 
             <main class="main-area">
                 <section class="card canvas-section">
-                    <h2>Cartesian Plane</h2>
+                    <h2>Cartesian Plane <span id="range-badge">[-10, 10] visible</span></h2>
+                    <div class="canvas-controls">
+                        <button id="zoom-out" class="ctrl-btn" title="Zoom out" aria-label="Zoom out">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg>
+                        </button>
+                        <button id="zoom-in" class="ctrl-btn" title="Zoom in" aria-label="Zoom in">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        </button>
+                        <button id="recenter" class="ctrl-btn" title="Recenter view" aria-label="Recenter view">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8V4H8v4H4v4h4v4h4v-4h4v-4h-4z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                        <button id="toggle-grid" class="ctrl-btn" title="Toggle grid" aria-label="Toggle grid">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                        </button>
+                    </div>
                     <div id="canvas-container"></div>
                 </section>
             </main>
