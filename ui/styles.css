@@ -627,13 +627,16 @@ header h1 {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px; /* ensures there's space to center vertically */
 }
 
 #canvas-container {
     width: 100%;
     aspect-ratio: 1 / 1;
     min-height: 300px;
-    max-height: 1800px;
+    max-height: 850px;
     background-color: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius);

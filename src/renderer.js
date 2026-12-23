@@ -141,11 +141,13 @@ export class Renderer {
 
     /**
      * Returns the current visible coordinate range as [min, max].
-     * @returns {[number, number]} Visible range
+     * @returns {[number, number]} Visible range (rounded to 1 decimal)
      */
     getVisibleRange() {
         const halfRange = 10 * this.zoom; // default half-range is 10
-        return [-halfRange, halfRange];
+        const min = Math.round(-halfRange * 10) / 10;
+        const max = Math.round(halfRange * 10) / 10;
+        return [min, max];
     }
 
     /**
