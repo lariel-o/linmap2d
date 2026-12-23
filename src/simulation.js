@@ -13,11 +13,12 @@ export class Simulation {
         this.isAutoPlay = false;
         this.isStepAnimating = false;
         this.startTime = 0;
+        // Number of completed steps (0 to matrices.length).
         this.currentMatrixIndex = 0;
         this.animationType = 'moving-grid';
         this.snapshot = null;
-        
-        // Accumulated transformation matrix (product of all applied matrices so far)
+
+        // Accumulated transformation matrix (product of all applied matrices so far).
         this.accumulatedMatrix = [[1, 0], [0, 1]];
     }
 
@@ -57,22 +58,35 @@ export class Simulation {
 
     // Advances to the next matrix immediately (skip - no animation).
     next() {
-        if (this.currentMatrixIndex < this.matrices.length) {
-            const nextMatrix = this.matrices[this.currentMatrixIndex] || [[1, 0], [0, 1]];
-            this.accumulatedMatrix = multiplyMat(this.accumulatedMatrix, nextMatrix);
-            this.currentMatrixIndex++;
-        }
+        if (this.currentMatrixIndex >= this.matrices.length) return;
+
+        // Apply matrices right-to-left: last entered (highest index) first.
+        const matrixIndex = this.matrices.length - 1 - this.currentMatrixIndex;
+        const nextMatrix = this.matrices[matrixIndex] || [[1, 0], [0, 1]];
+
+        // Left-multiply: new matrix transforms the already-accumulated result.
+        this.accumulatedMatrix = multiplyMat(nextMatrix, this.accumulatedMatrix);
+        this.currentMatrixIndex++;
+
+        // Emit snapshot so Skip updates the canvas immediately (t=0, settled state).
+        this.snapshot = {
+            vector: this.vector,
+            targetMatrix: this.accumulatedMatrix,
+            t: 0,
+            animationType: this.animationType,
+            previousMatrix: this.accumulatedMatrix
+        };
     }
 
     // Starts step animation for current matrix.
     step() {
-        if (this.currentMatrixIndex < this.matrices.length && !this.isPlaying) {
-            this.isPlaying = true;
-            this.isStepAnimating = true;
-            this.isAutoPlay = false;
-            this.startTime = performance.now();
-            requestAnimationFrame(this.tick.bind(this));
-        }
+        if (this.currentMatrixIndex >= this.matrices.length || this.isPlaying) return;
+
+        this.isPlaying = true;
+        this.isStepAnimating = true;
+        this.isAutoPlay = false;
+        this.startTime = performance.now();
+        requestAnimationFrame(this.tick.bind(this));
     }
 
     // Resumes from current state (for auto-play pause/resume).
@@ -95,28 +109,39 @@ export class Simulation {
         const segmentProgress = elapsed / this.durationSec;
         const t = Math.min(segmentProgress, 1);
 
-        // Determine target matrix index
-        let targetIndex = this.currentMatrixIndex;
+        // If no matrices, nothing to animate.
+        if (this.matrices.length === 0) {
+            this.isPlaying = false;
+            this.isStepAnimating = false;
+            this.isAutoPlay = false;
+            this.snapshot = {
+                vector: this.vector,
+                targetMatrix: this.accumulatedMatrix,
+                t: 0,
+                animationType: this.animationType,
+                previousMatrix: this.accumulatedMatrix
+            };
+            return;
+        }
 
-        // Clamp to valid range
-        targetIndex = Math.min(targetIndex, Math.max(0, this.matrices.length - 1));
+        // Current matrix index from right-to-left.
+        const matrixIndex = this.matrices.length - 1 - this.currentMatrixIndex;
+        const nextMatrix = this.matrices[matrixIndex] || [[1, 0], [0, 1]];
 
-        const nextMatrix = this.matrices[targetIndex] || [[1, 0], [0, 1]];
-        
-        // Target matrix is accumulated * nextMatrix (apply next on top of accumulated)
-        const targetMatrix = multiplyMat(this.accumulatedMatrix, nextMatrix);
-        
-        // Previous matrix for interpolation is the accumulated matrix
+        // Target matrix: left-multiply nextMatrix onto accumulatedMatrix.
+        const targetMatrix = multiplyMat(nextMatrix, this.accumulatedMatrix);
+
+        // Previous matrix for interpolation is the accumulated matrix.
         const previousMatrix = this.accumulatedMatrix;
 
-        // Handle step animation completion (single matrix animation)
+        // Handle step animation completion (single matrix animation).
         if (this.isStepAnimating && segmentProgress >= 1) {
-            // Step animation complete - accumulate and advance
+            // Step animation complete - accumulate and advance.
             this.accumulatedMatrix = targetMatrix;
             this.currentMatrixIndex++;
             this.isPlaying = false;
             this.isStepAnimating = false;
-            // Emit final frame (t=1, previous=target so interpolation shows final state)
+            // Emit final settled snapshot (t=0, previous=target so interpolation shows final state).
             this.snapshot = {
                 vector: this.vector,
                 targetMatrix: this.accumulatedMatrix,
@@ -127,15 +152,44 @@ export class Simulation {
             return; // Stop animation loop
         }
 
-        // Handle auto-play segment completion
-        if (this.isAutoPlay && segmentProgress >= 1 && this.currentMatrixIndex < this.matrices.length - 1) {
-            // Animation for current matrix completed, accumulate it
+        // Handle auto-play segment completion.
+        if (this.isAutoPlay && segmentProgress >= 1) {
+            // Animation for current matrix completed, accumulate it.
             this.accumulatedMatrix = targetMatrix;
             this.currentMatrixIndex++;
-            this.startTime = performance.now(); // Reset timer for next segment
+
+            if (this.currentMatrixIndex >= this.matrices.length) {
+                // All matrices applied - stop playback and emit final settled snapshot.
+                this.isPlaying = false;
+                this.isAutoPlay = false;
+                this.snapshot = {
+                    vector: this.vector,
+                    targetMatrix: this.accumulatedMatrix,
+                    t: 0,
+                    animationType: this.animationType,
+                    previousMatrix: this.accumulatedMatrix
+                };
+                return; // Stop animation loop
+            }
+
+            // More matrices remain - reset timer for next segment and emit
+            // snapshot at the start of the next step (t=0).
+            this.startTime = performance.now();
+            const nextMatrixIndex = this.matrices.length - 1 - this.currentMatrixIndex;
+            const nextNextMatrix = this.matrices[nextMatrixIndex] || [[1, 0], [0, 1]];
+            const nextTargetMatrix = multiplyMat(nextNextMatrix, this.accumulatedMatrix);
+            this.snapshot = {
+                vector: this.vector,
+                targetMatrix: nextTargetMatrix,
+                t: 0,
+                animationType: this.animationType,
+                previousMatrix: this.accumulatedMatrix
+            };
+            requestAnimationFrame(this.tick.bind(this));
+            return;
         }
 
-        // Store the current frame snapshot for rendering consumers
+        // Store the current frame snapshot for rendering consumers.
         this.snapshot = {
             vector: this.vector,
             targetMatrix,
@@ -151,6 +205,7 @@ export class Simulation {
     reset() {
         this.isPlaying = false;
         this.isStepAnimating = false;
+        this.isAutoPlay = false;
         this.currentMatrixIndex = 0;
         this.startTime = 0;
         this.accumulatedMatrix = [[1, 0], [0, 1]];
