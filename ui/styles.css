@@ -214,19 +214,28 @@ header h1 {
 .matrix-wrapper {
     display: flex;
     align-items: stretch;
-    gap: 8px;
+    gap: 6px;
     font-size: 1rem;
     margin-bottom: 8px;
 }
 
 .matrix-bracket {
-    font-size: 4rem;
-    line-height: 1;
-    color: var(--muted-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+    display: block;
+    width: 10px;
+    height: auto;
+    align-self: stretch;
+    flex-shrink: 0;
+    border: 2.5px solid var(--text-color);
+}
+
+.matrix-bracket-left {
+    border-right: none;
+    border-radius: 3px 0 0 3px;
+}
+
+.matrix-bracket-right {
+    border-left: none;
+    border-radius: 0 3px 3px 0;
 }
 
 .matrix-grid {
@@ -306,17 +315,26 @@ header h1 {
 .vector-wrapper {
     display: flex;
     align-items: stretch;
-    gap: 8px;
+    gap: 6px;
 }
 
 .vector-bracket {
-    font-size: 3.5rem;
-    line-height: 1;
-    color: var(--muted-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+    display: block;
+    width: 10px;
+    height: auto;
+    align-self: stretch;
+    flex-shrink: 0;
+    border: 2.5px solid var(--text-color);
+}
+
+.vector-bracket-left {
+    border-right: none;
+    border-radius: 3px 0 0 3px;
+}
+
+.vector-bracket-right {
+    border-left: none;
+    border-radius: 0 3px 3px 0;
 }
 
 .vector-display {
@@ -629,14 +647,14 @@ header h1 {
     gap: 12px;
     align-items: center;
     justify-content: center;
-    min-height: 400px; /* ensures there's space to center vertically */
+    min-height: 360px; /* ensures there's space to center vertically */
 }
 
 #canvas-container {
     width: 100%;
     aspect-ratio: 1 / 1;
-    min-height: 300px;
-    max-height: 850px;
+    min-height: 280px;
+    max-height: 650px;
     background-color: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius);

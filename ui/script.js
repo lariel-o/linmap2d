@@ -133,14 +133,14 @@ function createMatrixRow(index) {
     
     const bracketLeft = document.createElement('div');
     bracketLeft.className = 'matrix-bracket matrix-bracket-left';
-    bracketLeft.textContent = '[';
+    bracketLeft.setAttribute('aria-hidden', 'true');
     
     const grid = document.createElement('div');
     grid.className = 'matrix-grid';
     
     const bracketRight = document.createElement('div');
     bracketRight.className = 'matrix-bracket matrix-bracket-right';
-    bracketRight.textContent = ']';
+    bracketRight.setAttribute('aria-hidden', 'true');
     
     container.appendChild(bracketLeft);
     container.appendChild(grid);
