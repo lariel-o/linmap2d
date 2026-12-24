@@ -21,7 +21,7 @@
     --grid-color: #e0e0e0;
     --point-color: #f39c12;
     --moving-point-color: #e67e22;
-    --moving-vector-color: #2ecc71;
+    --displacement-field: #64748b;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     --radius: 8px;
 }
@@ -45,7 +45,7 @@
     --grid-color: #334155;
     --point-color: #fbbf24;
     --moving-point-color: #fb923c;
-    --moving-vector-color: #4ade80;
+    --displacement-field: #94a3b8;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --radius: 8px;
 }

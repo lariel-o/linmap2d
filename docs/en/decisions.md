@@ -28,7 +28,7 @@ Transformation matrices are applied in reverse insertion order (first entered, l
 In every animation, the standard basis vectors `i` and `j` are animated, as well as the input vector `v` if provided.
 
 #### Animation Formats
-There are 3 animation formats:
+There are 4 animation formats:
 
 ##### 1. Fixed Grid and Moving Grid
 A second grid is created in the background of the Cartesian plane, and this grid moves during the animation.
@@ -38,3 +38,6 @@ A set of points is placed at the grid intersections (vertices), and those points
 
 ##### 3. Fixed Points and Moving Grid
 A grid and fixed points are created in the background, and the grid itself moves during the animation.
+
+##### 4. Displacement Field × Fixed Grid
+Arrows starting at each sampled fixed grid intersection `(x, y)` and pointing to its transformed position `M * (x, y)` over the fixed reference grid. The fixed grid remains stationary while arrows radiate from each sampled vertex. Basis vectors `i`, `j` and the optional user vector `v` are drawn on top for reference.

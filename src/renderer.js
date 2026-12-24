@@ -28,7 +28,7 @@ const COLOR_KEYS = {
     point: '--point-color',
     text: '--text-color',
     movingPoint: '--moving-point-color',
-    movingVector: '--moving-vector-color'
+    displacementField: '--displacement-field'
 };
 
 /**
@@ -198,7 +198,7 @@ export class Renderer {
      * @param {string} color - Stroke color
      * @param {number} lineWidth - Line width
      */
-    drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2) {
+    drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2, headLen = ARROW_HEAD_LENGTH) {
         const angle = Math.atan2(y2 - y1, x2 - x1);
 
         ctx.beginPath();
@@ -210,7 +210,6 @@ export class Renderer {
         ctx.stroke();
 
         // Arrowhead
-        const headLen = ARROW_HEAD_LENGTH;
         ctx.beginPath();
         ctx.moveTo(x2, y2);
         ctx.lineTo(
@@ -459,54 +458,7 @@ export class Renderer {
         }
     }
 
-    /**
-     * Draws moving vectors (arrows from origin to each transformed grid
-     * intersection). One vector per grid vertex.
-     * @param {Array<Array<number>>} matrix - Current transformation matrix
-     * @param {number} spacing - Grid spacing in math units
-     */
-    drawMovingVectors(matrix, spacing = 1) {
-        const ctx = this.ctx;
-        const maxVal = 10;
-        const step = spacing;
-        const origin = this.toScreen(0, 0);
 
-        const movingVectorColor = resolveColor(ctx, COLOR_KEYS.movingVector, '#2ecc71');
-
-        ctx.fillStyle = movingVectorColor;
-        ctx.strokeStyle = movingVectorColor;
-
-        for (let x = -maxVal; x <= maxVal; x += step) {
-            for (let y = -maxVal; y <= maxVal; y += step) {
-                if (x === 0 && y === 0) continue; // Skip origin (zero-length arrow)
-                const transformed = multiplyVec(matrix, [x, y]);
-                const end = this.toScreen(transformed[0], transformed[1]);
-
-                // Draw arrow line
-                ctx.beginPath();
-                ctx.moveTo(origin.x, origin.y);
-                ctx.lineTo(end.x, end.y);
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-
-                // Arrowhead
-                const angle = Math.atan2(end.y - origin.y, end.x - origin.x);
-                const headLen = ARROW_HEAD_LENGTH;
-                ctx.beginPath();
-                ctx.moveTo(end.x, end.y);
-                ctx.lineTo(
-                    end.x - headLen * Math.cos(angle - ARROW_HEAD_ANGLE),
-                    end.y - headLen * Math.sin(angle - ARROW_HEAD_ANGLE)
-                );
-                ctx.moveTo(end.x, end.y);
-                ctx.lineTo(
-                    end.x - headLen * Math.cos(angle + ARROW_HEAD_ANGLE),
-                    end.y - headLen * Math.sin(angle + ARROW_HEAD_ANGLE)
-                );
-                ctx.stroke();
-            }
-        }
-    }
 
     /**
      * Draws fixed points at grid intersections (for animation type 3).
@@ -530,6 +482,72 @@ export class Renderer {
                 ctx.fill();
             }
         }
+    }
+
+    /**
+     * Draws displacement field arrows: from each fixed grid intersection
+     * (x, y) to its transformed position M * (x, y) over the fixed reference grid.
+     * @param {Array<Array<number>>} matrix - Current transformation matrix
+     * @param {number} spacing - Grid spacing in math units (default 2)
+     */
+    drawDisplacementField(matrix, spacing = 2) {
+        if (!this.gridVisible) return;
+
+        const ctx = this.ctx;
+        const maxVal = 10; // default half-range at default zoom
+        const bound = Math.floor(maxVal);
+        const origin = this.toScreen(0, 0);
+
+        // Neutral, theme-aware color: #64748b (light) / #94a3b8 (dark).
+        const displacementColor = resolveColor(ctx, COLOR_KEYS.displacementField, '#64748b');
+
+        // Clip rectangle covering the visible square, padded by 6 px on each
+        // screen edge so border arrowheads stay intact while out-of-bounds
+        // arrows do not spill into margins.
+        const clipLeft = this.toScreen(-maxVal, -maxVal).x - 6;
+        const clipTop = this.toScreen(-maxVal, -maxVal).y - 6;
+        const clipWidth = this.toScreen(maxVal, maxVal).x - this.toScreen(-maxVal, -maxVal).x + 12;
+        const clipHeight = this.toScreen(maxVal, maxVal).y - this.toScreen(-maxVal, -maxVal).y + 12;
+
+        ctx.save();
+
+        // Apply rectangular clip so arrowheads don't leak into margins
+        ctx.beginPath();
+        ctx.rect(clipLeft, clipTop, clipWidth, clipHeight);
+        ctx.clip();
+
+        // Draw arrows from each fixed grid intersection to its transformed position
+        for (let x = -bound; x <= bound; x += spacing) {
+            for (let y = -bound; y <= bound; y += spacing) {
+                if (x === 0 && y === 0) continue; // Skip origin
+
+                const transformed = multiplyVec(matrix, [x, y]);
+                const start = this.toScreen(x, y);
+                const end = this.toScreen(transformed[0], transformed[1]);
+                const len = Math.hypot(end.x - start.x, end.y - start.y);
+
+                ctx.strokeStyle = displacementColor;
+                ctx.lineWidth = 1.4;
+                ctx.globalAlpha = 0.65;
+                ctx.lineCap = 'round';
+
+                if (len < 1) {
+                    // Vector collapsed — draw a small filled dot at start instead
+                    // of calling drawArrow so atan2(0, 0) never creates stray arrowheads.
+                    ctx.beginPath();
+                    ctx.arc(start.x, start.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Draw arrow from start to end with smaller head (headLen = 6)
+                    this.drawArrow(ctx, start.x, start.y, end.x, end.y, displacementColor, 1.4, 6);
+                }
+            }
+        }
+
+        ctx.restore();
+
+        // Draw axes and basis vectors on top at full opacity (outside clip)
+        ctx.globalAlpha = 1;
     }
 
     /**
@@ -574,9 +592,15 @@ export class Renderer {
                 this.drawPoints(currentMatrix);
                 break;
 
+            case 'displacement-field':
+                // Displacement Field × Fixed Grid: arrows from each fixed grid intersection
+                // to its transformed position M * (x, y) over the fixed reference grid.
+                this.drawDisplacementField(currentMatrix);
+                break;
+
             case 'fixed-points':
-                // Moving vectors + fixed grid
-                this.drawMovingVectors(currentMatrix);
+                // Moving vectors + fixed grid (deprecated; kept for compatibility)
+                this.drawDisplacementField(currentMatrix);
                 break;
         }
 
