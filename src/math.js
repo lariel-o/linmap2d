@@ -64,6 +64,22 @@ function normalize(vector) {
     return [vector[0] / len, vector[1] / len];
 }
 
+// smooth returns a Manim-style logistic sigmoid easing value for t in [0,1].
+// Accelerates and decelerates smoothly instead of moving at constant linear speed.
+// If t <= 0, returns 0; if t >= 1, returns 1.
+// If inflection <= 0, returns t (linear).
+// Based on Manim's default smooth easing curve.
+// The inflection parameter controls the "strength" of the easing (typical default 10).
+function smooth(t, inflection = 10) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    if (inflection <= 0) return t;
+    // sigmoid(x) = 1 / (1 + exp(-x))
+    const sigmoid = (x) => 1 / (1 + Math.exp(-x));
+    const error = sigmoid(-inflection / 2);
+    return (sigmoid(inflection * (t - 0.5)) - error) / (1 - 2 * error);
+}
+
 // identityMatrix returns the 2x2 identity matrix.
 function identityMatrix() {
     return [[1, 0], [0, 1]];
@@ -92,5 +108,6 @@ export {
     norm,
     normalize,
     identityMatrix,
-    inverse
+    inverse,
+    smooth
 };

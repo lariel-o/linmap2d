@@ -4,7 +4,8 @@
 import {
     multiplyVec,
     lerpMat,
-    identityMatrix
+    identityMatrix,
+    smooth
 } from './math.js';
 
 // Default canvas size (responsive, capped)
@@ -587,8 +588,10 @@ export class Renderer {
         // Clear canvas
         this.clear();
 
-        // Interpolate current matrix
-        const currentMatrix = lerpMat(previousMatrix, targetMatrix, t);
+        // Interpolate current matrix using eased time for smooth animation.
+        // `t` (linear) is kept unchanged for the UI progress bar; `easedT` drives the visual motion.
+        const easedT = smooth(t);
+        const currentMatrix = lerpMat(previousMatrix, targetMatrix, easedT);
 
         // Draw in layers (back to front):
         // 1. Fixed grid (always present)
