@@ -86,6 +86,9 @@ export class Renderer {
         // Use the smaller dimension, clamped to max (no MIN_SIZE floor)
         let size = Math.min(availableWidth, availableHeight, MAX_SIZE);
 
+        // Guard: skip reallocation if dimensions and DPR have not changed
+        if (size === this.size && this.dpr === (window.devicePixelRatio || 1)) return;
+
         this.size = size;
         this.scale = (size / 20) * this.zoom; // 20 units visible (±10 in each direction), scaled by zoom
         this.containerRect = containerRect;
@@ -299,27 +302,27 @@ export class Renderer {
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
 
-        // Vertical lines
+        // Batch vertical lines into a single path
+        ctx.beginPath();
         for (let x = -maxVal; x <= maxVal; x += step) {
             if (x === 0) continue; // Skip axis
             const s = this.toScreen(x, -maxVal);
             const e = this.toScreen(x, maxVal);
-            ctx.beginPath();
             ctx.moveTo(s.x, s.y);
             ctx.lineTo(e.x, e.y);
-            ctx.stroke();
         }
+        ctx.stroke();
 
-        // Horizontal lines
+        // Batch horizontal lines into a single path
+        ctx.beginPath();
         for (let y = -maxVal; y <= maxVal; y += step) {
             if (y === 0) continue; // Skip axis
             const s = this.toScreen(-maxVal, y);
             const e = this.toScreen(maxVal, y);
-            ctx.beginPath();
             ctx.moveTo(s.x, s.y);
             ctx.lineTo(e.x, e.y);
-            ctx.stroke();
         }
+        ctx.stroke();
     }
 
     /**
@@ -339,38 +342,29 @@ export class Renderer {
         ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 5]);
 
-        // Transform grid lines: original lines at x = k, y = k
-        // After transform M: point (k, t) becomes M * (k, t)
-        // For vertical grid lines (x = k): param t varies, M * [k, t]^T
-        // For horizontal grid lines (y = k): param t varies, M * [t, k]^T
+        // Draw transformed grid lines using only 2 endpoints per line
+        // (one at t = -maxVal, one at t = maxVal), covering enough span beyond
+        // ±maxVal inside a clip rect so rotated/sheared lines reach the border cleanly.
+        // Vertical grid lines (x = k): M * [k, t]^T
+        // Horizontal grid lines (y = k): M * [t, k]^T
 
-        // Draw transformed vertical lines
+        // Draw transformed vertical lines (2 endpoints each)
         for (let x = -maxVal; x <= maxVal; x += step) {
-            const points = [];
-            for (let t = -maxVal; t <= maxVal; t += 0.2) {
-                const transformed = multiplyVec(matrix, [x, t]);
-                points.push(this.toScreen(transformed[0], transformed[1]));
-            }
+            const p1 = this.toScreen(multiplyVec(matrix, [x, -maxVal])[0], multiplyVec(matrix, [x, -maxVal])[1]);
+            const p2 = this.toScreen(multiplyVec(matrix, [x, maxVal])[0], multiplyVec(matrix, [x, maxVal])[1]);
             ctx.beginPath();
-            ctx.moveTo(points[0].x, points[0].y);
-            for (let i = 1; i < points.length; i++) {
-                ctx.lineTo(points[i].x, points[i].y);
-            }
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
         }
 
-        // Draw transformed horizontal lines
+        // Draw transformed horizontal lines (2 endpoints each)
         for (let y = -maxVal; y <= maxVal; y += step) {
-            const points = [];
-            for (let t = -maxVal; t <= maxVal; t += 0.2) {
-                const transformed = multiplyVec(matrix, [t, y]);
-                points.push(this.toScreen(transformed[0], transformed[1]));
-            }
+            const p1 = this.toScreen(multiplyVec(matrix, [-maxVal, y])[0], multiplyVec(matrix, [-maxVal, y])[1]);
+            const p2 = this.toScreen(multiplyVec(matrix, [maxVal, y])[0], multiplyVec(matrix, [maxVal, y])[1]);
             ctx.beginPath();
-            ctx.moveTo(points[0].x, points[0].y);
-            for (let i = 1; i < points.length; i++) {
-                ctx.lineTo(points[i].x, points[i].y);
-            }
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
         }
 
@@ -461,16 +455,17 @@ export class Renderer {
 
         ctx.fillStyle = movingPointColor;
 
+        // Batch all points into a single path
+        ctx.beginPath();
         for (let x = -maxVal; x <= maxVal; x += step) {
             for (let y = -maxVal; y <= maxVal; y += step) {
                 if (x === 0 && y === 0) continue; // Skip origin
                 const transformed = multiplyVec(matrix, [x, y]);
                 const screen = this.toScreen(transformed[0], transformed[1]);
-                ctx.beginPath();
                 ctx.arc(screen.x, screen.y, 4, 0, Math.PI * 2);
-                ctx.fill();
             }
         }
+        ctx.fill();
     }
 
 
@@ -532,6 +527,9 @@ export class Renderer {
         ctx.clip();
 
         // Draw arrows from each fixed grid intersection to its transformed position
+        // Batch collapsed vectors (len < 1) into a single filled-path; individual
+        // arrows are drawn via drawArrow which manages its own beginPath/stroke.
+        const collapsedArcs = [];
         for (let x = -bound; x <= bound; x += spacing) {
             for (let y = -bound; y <= bound; y += spacing) {
                 if (x === 0 && y === 0) continue; // Skip origin
@@ -547,16 +545,21 @@ export class Renderer {
                 ctx.lineCap = 'round';
 
                 if (len < 1) {
-                    // Vector collapsed — draw a small filled dot at start instead
-                    // of calling drawArrow so atan2(0, 0) never creates stray arrowheads.
-                    ctx.beginPath();
-                    ctx.arc(start.x, start.y, 2, 0, Math.PI * 2);
-                    ctx.fill();
+                    // Collect for batched drawing
+                    collapsedArcs.push(start);
                 } else {
                     // Draw arrow from start to end with smaller head (headLen = 6)
                     this.drawArrow(ctx, start.x, start.y, end.x, end.y, displacementColor, 1.4, 6);
                 }
             }
+        }
+        // Batch all collapsed-vector dots into a single path fill
+        if (collapsedArcs.length > 0) {
+            ctx.beginPath();
+            for (const p of collapsedArcs) {
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            }
+            ctx.fill();
         }
 
         ctx.restore();

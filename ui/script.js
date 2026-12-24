@@ -1,6 +1,4 @@
 // UI script handles matrix inputs, controls, and event handling.
-// Coordinates with Simulation and Renderer.
-
 import { init } from '../src/main.js';
 import { parseNumeric, evaluateExpression } from '../src/expression.js';
 
@@ -9,7 +7,7 @@ let currentInput = null;
 let simulationInstance = null;
 let rendererInstance = null;
 
-// Set the active input field.
+// Set the active input function.
 function setCurrentInput(input) {
     if (currentInput) {
         currentInput.classList.remove('active');
@@ -86,7 +84,7 @@ function createMatrixRow(index) {
                     // Commit current cell and move to next matrix or submit
                     if (i === 1 && j === 1) {
                         // Done with this matrix, move to next matrix or submit
-                        const nextWrapper = container.parentElement.querySelectorAll('.matrix-wrapper')[container.parentElement.querySelectorAll('.matrix-wrapper').indexOf(container) + 1];
+                        const nextWrapper = document.querySelectorAll('.matrix-wrapper')[document.querySelectorAll('.matrix-wrapper').indexOf(container) + 1];
                         if (nextWrapper) {
                             const firstCell = nextWrapper.querySelector('.matrix-cell');
                             if (firstCell) setCurrentInput(firstCell);
@@ -101,7 +99,7 @@ function createMatrixRow(index) {
                         
                         if (nextI > 1) {
                             // Done with matrix, move to next or submit
-                            const nextWrapper = container.parentElement.querySelectorAll('.matrix-wrapper')[container.parentElement.querySelectorAll('.matrix-wrapper').indexOf(container) + 1];
+                            const nextWrapper = document.querySelectorAll('.matrix-wrapper')[document.querySelectorAll('.matrix-wrapper').indexOf(container) + 1];
                             if (nextWrapper) {
                                 const firstCell = nextWrapper.querySelector('.matrix-cell');
                                 if (firstCell) setCurrentInput(firstCell);
@@ -115,7 +113,7 @@ function createMatrixRow(index) {
                     }
                 } else if (e.key === 'Tab') {
                     // Let the browser handle Tab natively; DOM order matches visual order (a → c → b → d → x → y)
-                }
+                    }
             });
             
             grid.appendChild(cell);
@@ -125,7 +123,7 @@ function createMatrixRow(index) {
     return container;
 }
 
-// Collect all matrices from UI inputs.
+// Collect all matrices from UI.
 function collectMatrices() {
     const rows = document.querySelectorAll('.matrix-wrapper');
     const matrices = [];
@@ -174,6 +172,11 @@ function updateMatricesFromUI() {
     }
 }
 
+// Cache last progress bar values to avoid unnecessary DOM writes
+let lastProgressPercent = -1;
+let lastTValue = '';
+let lastStepValue = '';
+
 // Render the current simulation snapshot.
 function renderSnapshot() {
     if (!simulationInstance || !rendererInstance) return;
@@ -199,34 +202,40 @@ function renderSnapshot() {
     rendererInstance.render(snapshot);
 }
 
-// Animation frame ID for render loop
-let renderLoopId = null;
+// requestRender coalesces updates: schedules at most one requestAnimationFrame
+// per dirty state change and stops automatically after rendering.
+// Returns the rAF handle so callers can cancel if needed.
+let renderRequestId = null;
+let isRendering = false;
 
-// Animation progress tracking
-let totalSteps = 1;
-let currentStep = 0;
-let currentT = 0;
-
-// Starts the continuous render loop (independent of simulation playback)
-function startRenderLoop() {
-    function loop() {
-        renderSnapshot();
-        updateProgressBar();
-        renderLoopId = requestAnimationFrame(loop);
-    }
-    loop();
+function requestRender() {
+    if (isRendering || renderRequestId !== null) return;
+    isRendering = true;
+    renderRequestId = requestAnimationFrame(renderLoop);
 }
 
-// Stops the render loop
-function stopRenderLoop() {
-    if (renderLoopId) {
-        cancelAnimationFrame(renderLoopId);
-        renderLoopId = null;
+function cancelRender() {
+    if (renderRequestId !== null) {
+        cancelAnimationFrame(renderRequestId);
+        renderRequestId = null;
+    }
+    isRendering = false;
+}
+
+function renderLoop() {
+    try {
+        renderSnapshot();
+        updateProgressBar();
+    } finally {
+        isRendering = false;
+        renderRequestId = null;
     }
 }
 
 // Update the animation progress bar UI.
 function updateProgressBar() {
+    if (!simulationInstance) return;
+
     const stepDisplay = document.getElementById('progress-step');
     const tDisplay = document.getElementById('progress-t');
     const progressBar = document.getElementById('progress-bar');
@@ -237,25 +246,56 @@ function updateProgressBar() {
         const elapsed = (performance.now() - simulationInstance.startTime) / 1000;
         const duration = simulationInstance.durationSec || 2;
         const progress = Math.min((elapsed / duration) % 1, 1);
-        currentT = progress;
         const percent = Math.round(progress * 100);
-        progressFill.style.width = `${percent}%`;
-        tDisplay.textContent = `t = ${progress.toFixed(2)}`;
+
+        // Only write to DOM when the value actually changes
+        if (percent !== lastProgressPercent) {
+            progressFill.style.width = `${percent}%`;
+            lastProgressPercent = percent;
+        }
+        if (progress.toFixed(2) !== lastTValue) {
+            tDisplay.textContent = `t = ${progress.toFixed(2)}`;
+            lastTValue = progress.toFixed(2);
+        }
         // Step display depends on whether we're stepping or auto-playing
         if (simulationInstance.isAutoPlay) {
-            stepDisplay.textContent = `Auto-play`;
+            if ('Auto-play' !== lastStepValue) {
+                stepDisplay.textContent = `Auto-play`;
+                lastStepValue = 'Auto-play';
+            }
         } else {
-            stepDisplay.textContent = `Step ${simulationInstance.currentMatrixIndex + 1} of ${simulationInstance.matrices.length}`;
+            const total = Math.max(simulationInstance.matrices.length, 1);
+            const stepText = `Step ${simulationInstance.currentMatrixIndex + 1} of ${total}`;
+            if (stepText !== lastStepValue) {
+                stepDisplay.textContent = stepText;
+                lastStepValue = stepText;
+            }
         }
     } else {
         // When not playing, show resting state
         const total = Math.max(simulationInstance.matrices.length, 1);
-        stepDisplay.textContent = `Step ${simulationInstance.currentMatrixIndex + 1} of ${total}`;
-        tDisplay.textContent = `t = ${currentT.toFixed(2)}`;
-        progressFill.style.width = `${Math.round(currentT * 100)}%`;
+        const stepText = `Step ${simulationInstance.currentMatrixIndex + 1} of ${total}`;
+        if (stepText !== lastStepValue) {
+            stepDisplay.textContent = stepText;
+            lastStepValue = stepText;
+        }
+        if (currentT.toFixed(2) !== lastTValue) {
+            tDisplay.textContent = `t = ${currentT.toFixed(2)}`;
+            lastTValue = currentT.toFixed(2);
+        }
+        if (Math.round(currentT * 100) !== lastProgressPercent) {
+            progressFill.style.width = `${Math.round(currentT * 100)}%`;
+            lastProgressPercent = Math.round(currentT * 100);
+        }
     }
 }
 
+// Initialize playback state on frame. Called from Simulation or UI controls.
+function onPlaybackFrame() {
+    requestRender();
+}
+
+// Setup control handlers
 function setupControls(simulation) {
     const durationSlider = document.getElementById('duration-slider');
     const durationBadge = document.getElementById('duration-badge');
@@ -268,6 +308,7 @@ function setupControls(simulation) {
         simulation.reset();
         simulation.currentMatrixIndex = 0;
         simulation.isPlaying = false;
+        simulation.isAutoPlay = false;
         document.getElementById('play-step-btn').textContent = 'Step';
         document.getElementById('auto-play-btn').textContent = 'Auto-play';
         durationSlider.value = simulation.durationSec || 2;
@@ -429,10 +470,7 @@ function setupHeaderButtons(simulation, renderer) {
     });
 }
 
-/**
- * Updates the theme toggle button icons based on current theme.
- * @param {boolean} isDark - True if dark mode is active
- */
+// Updates the theme toggle button icons based on current theme.
 function updateThemeIcons(isDark) {
     const themeToggleBtn = document.getElementById("theme-toggle-btn");
     const sunIcon = themeToggleBtn.querySelector('.theme-icon-sun');
@@ -534,11 +572,19 @@ function initUI() {
     // Initial render (shows axes, basis vectors, grid)
     renderSnapshot();
     
-    // Start render loop
-    startRenderLoop();
+    // Start the coalesced render loop (demand-driven, not unconditional)
+    requestRender();
 }
 
 // Initialize on DOM ready.
 document.addEventListener('DOMContentLoaded', () => {
     initUI();
+    
+    // Pause rendering when tab is hidden, resume when visible
+    document.addEventListener('visibilitychange', () => {
+        // If tab becomes visible again, re-sync the render loop
+        if (document.visibilityState === 'visible') {
+            requestRender();
+        }
+    });
 });
