@@ -17,33 +17,19 @@ const ARROW_HEAD_ANGLE = Math.PI / 6; // 30 degrees
 // Default zoom multiplier: 1 = [-10, 10] visible range
 const DEFAULT_ZOOM = 1;
 
-// Color keys map to CSS custom properties (read dynamically at render time)
+// Canvas color variables — read by Renderer via this.colors
 const COLOR_KEYS = {
-    axis: '--axis-color',
-    grid: '--grid-color',
-    movingGrid: '--moving-grid',
-    basisI: '--basis-i',
-    basisJ: '--basis-j',
-    vector: '--vector-v',
-    point: '--point-color',
-    text: '--text-color',
-    movingPoint: '--moving-point-color',
-    displacementField: '--displacement-field'
+    canvasBg: '--canvas-bg',
+    canvasGrid: '--canvas-grid',
+    canvasMovingGrid: '--canvas-moving-grid',
+    canvasAxis: '--canvas-axis',
+    canvasText: '--canvas-text',
+    canvasBasisI: '--canvas-basis-i',
+    canvasBasisJ: '--canvas-basis-j',
+    canvasVector: '--canvas-vector',
+    canvasPoint: '--canvas-point',
+    canvasDisplacement: '--canvas-displacement'
 };
-
-/**
- * Resolves a CSS custom property to a usable color string.
- * Falls back to a reasonable default if the property is not defined.
- * @param {CanvasRenderingContext2D} ctx - Canvas context (used to measure computed style)
- * @param {string} varName - CSS variable name (e.g., '--basis-i')
- * @param {string} fallback - Fallback color
- * @returns {string} Resolved color
- */
-function resolveColor(ctx, varName, fallback) {
-    const root = document.documentElement;
-    const computed = getComputedStyle(root).getPropertyValue(varName).trim();
-    return computed || fallback;
-}
 
 /**
  * Renderer manages the drawing canvas and renders each frame snapshot.
@@ -163,6 +149,33 @@ export class Renderer {
      * Call this after theme changes.
      */
     refreshColors() {
+        this.refreshTheme();
+    }
+
+    /**
+     * Refreshes colors from CSS custom properties on documentElement.
+     * Reads --canvas-* variables and updates this.colors.
+     * Call this after theme changes (e.g., from the theme toggle).
+     */
+    refreshTheme() {
+        const root = document.documentElement;
+        const getVar = (varName, fallback) => {
+            const computed = getComputedStyle(root).getPropertyValue(varName).trim();
+            return computed || fallback;
+        };
+
+        this.colors = {
+            bg: getVar(COLOR_KEYS.canvasBg, '#0A0A0A'),
+            grid: getVar(COLOR_KEYS.canvasGrid, '#262626'),
+            movingGrid: getVar(COLOR_KEYS.canvasMovingGrid, '#29ABCA'),
+            axis: getVar(COLOR_KEYS.canvasAxis, '#DDDDDD'),
+            text: getVar(COLOR_KEYS.canvasText, '#DDDDDD'),
+            basisI: getVar(COLOR_KEYS.canvasBasisI, '#FC6255'),
+            basisJ: getVar(COLOR_KEYS.canvasBasisJ, '#83C167'),
+            vector: getVar(COLOR_KEYS.canvasVector, '#F4D345'),
+            point: getVar(COLOR_KEYS.canvasPoint, '#F0AC5F'),
+            displacement: getVar(COLOR_KEYS.canvasDisplacement, '#BBBBBB')
+        };
         this.render();
     }
 
@@ -185,6 +198,7 @@ export class Renderer {
      * Clears the canvas.
      */
     clear() {
+        this.ctx.fillStyle = this.colors.bg;
         this.ctx.clearRect(0, 0, this.size, this.size);
     }
 
@@ -253,8 +267,8 @@ export class Renderer {
         const vStart = this.toScreen(0, -maxVal);
         const vEnd = this.toScreen(0, maxVal);
 
-        const axisColor = resolveColor(ctx, COLOR_KEYS.axis, '#333');
-        const textColor = resolveColor(ctx, COLOR_KEYS.text, '#333');
+        const axisColor = this.colors.axis;
+        const textColor = this.colors.text;
 
         // X-axis
         this.drawArrow(ctx, start.x, start.y, end.x, end.y, axisColor, 2);
@@ -279,7 +293,7 @@ export class Renderer {
         const maxVal = 10;
         const step = spacing;
 
-        const gridColor = resolveColor(ctx, COLOR_KEYS.grid, '#e0e0e0');
+        const gridColor = this.colors.grid;
 
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
@@ -318,7 +332,7 @@ export class Renderer {
         const maxVal = 10;
         const step = spacing;
 
-        const movingGridColor = resolveColor(ctx, COLOR_KEYS.movingGrid, '#007bff');
+        const movingGridColor = this.colors.movingGrid;
 
         ctx.strokeStyle = movingGridColor;
         ctx.lineWidth = 1.5;
@@ -377,8 +391,8 @@ export class Renderer {
         const iTrans = multiplyVec(currentMatrix, iOrig);
         const jTrans = multiplyVec(currentMatrix, jOrig);
 
-        const basisIColor = resolveColor(ctx, COLOR_KEYS.basisI, '#e74c3c');
-        const basisJColor = resolveColor(ctx, COLOR_KEYS.basisJ, '#27ae60');
+        const basisIColor = this.colors.basisI;
+        const basisJColor = this.colors.basisJ;
 
         // Draw reference i (faint, dashed)
         const iOrigStart = this.toScreen(0, 0);
@@ -426,7 +440,7 @@ export class Renderer {
         const start = this.toScreen(0, 0);
         const end = this.toScreen(vector[0], vector[1]);
 
-        const vectorColor = resolveColor(ctx, COLOR_KEYS.vector, '#8e44ad');
+        const vectorColor = this.colors.vector;
 
         this.drawArrow(ctx, start.x, start.y, end.x, end.y, vectorColor, 3);
         this.drawLabel(ctx, 'v', end.x + 8, end.y - 8, vectorColor);
@@ -442,7 +456,7 @@ export class Renderer {
         const maxVal = 10;
         const step = spacing;
 
-        const movingPointColor = resolveColor(ctx, COLOR_KEYS.movingPoint, '#e67e22');
+        const movingPointColor = this.colors.point;
 
         ctx.fillStyle = movingPointColor;
 
@@ -469,7 +483,7 @@ export class Renderer {
         const maxVal = 10;
         const step = spacing;
 
-        const pointColor = resolveColor(ctx, COLOR_KEYS.point, '#f39c12');
+        const pointColor = this.colors.point;
 
         ctx.fillStyle = pointColor;
 
@@ -498,8 +512,8 @@ export class Renderer {
         const bound = Math.floor(maxVal);
         const origin = this.toScreen(0, 0);
 
-        // Neutral, theme-aware color: #64748b (light) / #94a3b8 (dark).
-        const displacementColor = resolveColor(ctx, COLOR_KEYS.displacementField, '#64748b');
+        // Neutral, theme-aware color: read from CSS variables
+        const displacementColor = this.colors.displacement;
 
         // Clip rectangle covering the visible square, padded by 6 px on each
         // screen edge so border arrowheads stay intact while out-of-bounds

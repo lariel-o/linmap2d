@@ -24,30 +24,71 @@
     --displacement-field: #64748b;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     --radius: 8px;
+
+    /* Canvas color variables — read by Renderer via this.colors */
+    --canvas-bg: #ffffff;
+    --canvas-grid: #e0e0e0;
+    --canvas-moving-grid: #0284c7;
+    --canvas-axis: #333;
+    --canvas-text: #1e293b;
+    --canvas-basis-i: #ef4444;
+    --canvas-basis-j: #22c55e;
+    --canvas-vector: #8b5cf6;
+    --canvas-point: #f39c12;
+    --canvas-displacement: #64748b;
 }
 
 [data-theme="dark"] {
-    /* Dark theme overrides */
-    --bg-color: #0f172a;
-    --card-bg: #1e293b;
-    --text-color: #f8fafc;
-    --muted-text: #94a3b8;
-    --primary-blue: #38bdf8;
-    --primary-hover: #0ea5e9;
-    --danger: #f87171;
-    --border: #334155;
-    --input-border: #475569;
-    --basis-i: #f87171;
-    --basis-j: #4ade80;
-    --vector-v: #a78bfa;
-    --moving-grid: #38bdf8;
-    --axis-color: #e2e8f0;
-    --grid-color: #334155;
-    --point-color: #fbbf24;
-    --moving-point-color: #fb923c;
-    --displacement-field: #94a3b8;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    /* Dark theme overrides — 3Blue1Brown / Manim aesthetic */
+    --bg-color: #141414;
+    --card-bg: #1C1C1C;
+    --text-color: #DDDDDD;
+    --muted-text: #888888;
+    --primary-blue: #1C758A;
+    --primary-hover: #29ABCA;
+    --danger: #FC6255;
+    --border: #2E2E2E;
+    --input-border: #444444;
+    --basis-i: #FC6255;
+    --basis-j: #83C167;
+    --vector-v: #F4D345;
+    --moving-grid: #29ABCA;
+    --axis-color: #DDDDDD;
+    --grid-color: #262626;
+    --point-color: #F0AC5F;
+    --moving-point-color: #BBBBBB;
+    --displacement-field: #BBBBBB;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     --radius: 8px;
+    color-scheme: dark;
+
+    /* Canvas color variables — read by Renderer via this.colors */
+    --canvas-bg: #0A0A0A;
+    --canvas-grid: #262626;
+    --canvas-moving-grid: #29ABCA;
+    --canvas-axis: #DDDDDD;
+    --canvas-text: #DDDDDD;
+    --canvas-basis-i: #FC6255;
+    --canvas-basis-j: #83C167;
+    --canvas-vector: #F4D345;
+    --canvas-point: #F0AC5F;
+    --canvas-displacement: #BBBBBB;
+
+    /* Dark scrollbars — slim and subtle */
+    scrollbar-color: #444444 #1C1C1C;
+    scrollbar-width: thin;
+}
+[data-theme="dark"]::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+[data-theme="dark"]::-webkit-scrollbar-track {
+    background: #1C1C1C;
+}
+[data-theme="dark"]::-webkit-scrollbar-thumb {
+    background-color: #444444;
+    border-radius: 4px;
+    border: 2px solid #1C1C1C;
 }
 
 /* =========================================
@@ -134,7 +175,7 @@ header h1 {
 
 .header-actions button:hover {
     border-color: var(--primary-blue);
-    background-color: #f1f5f9;
+    background-color: rgba(28, 117, 138, 0.08);
 }
 
 #theme-toggle-btn {
@@ -281,18 +322,18 @@ header h1 {
 .matrix-cell:focus {
     outline: none;
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-    background-color: #f8fafc;
+    box-shadow: 0 0 0 3px rgba(28, 117, 138, 0.15);
+    background-color: var(--card-bg);
 }
 
 .matrix-cell.active {
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-    background-color: #f8fafc;
+    box-shadow: 0 0 0 3px rgba(28, 117, 138, 0.15);
+    background-color: var(--card-bg);
 }
 
 .matrix-cell:hover {
-    background-color: #f1f5f9;
+    background-color: var(--border);
 }
 
 #add-matrix-btn {
@@ -381,18 +422,18 @@ header h1 {
 .vector-cell:focus {
     outline: none;
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-    background-color: #f8fafc;
+    box-shadow: 0 0 0 3px rgba(28, 117, 138, 0.15);
+    background-color: var(--card-bg);
 }
 
 .vector-cell.active {
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-    background-color: #f8fafc;
+    box-shadow: 0 0 0 3px rgba(28, 117, 138, 0.15);
+    background-color: var(--card-bg);
 }
 
 .vector-cell:hover {
-    background-color: #f1f5f9;
+    background-color: var(--border);
 }
 
 /* =========================================
@@ -549,7 +590,7 @@ header h1 {
 .control-group.button-row .btn-icon-outline:hover {
     border-color: var(--primary-blue);
     color: var(--primary-blue);
-    background-color: rgba(2, 132, 199, 0.08);
+    background-color: rgba(28, 117, 138, 0.08);
 }
 
 .control-group.button-row .btn-icon-outline:focus-visible {
@@ -571,9 +612,9 @@ header h1 {
 }
 
 .control-group.button-row .btn-icon-reset:hover {
-    border-color: #dc2626;
-    color: #dc2626;
-    background-color: rgba(220, 38, 38, 0.08);
+    border-color: #FC6255;
+    color: #FC6255;
+    background-color: rgba(252, 98, 85, 0.14);
 }
 
 /* Animation progress bar */
@@ -654,7 +695,7 @@ header h1 {
 }
 
 .viz-mode-tab:not(.active):hover:not(.active) {
-    background-color: #f1f5f9;
+    background-color: var(--card-bg);
     color: var(--text-color);
 }
 
@@ -676,7 +717,7 @@ header h1 {
     aspect-ratio: 1 / 1;
     min-height: 280px;
     max-height: 650px;
-    background-color: var(--card-bg);
+    background-color: var(--canvas-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
@@ -713,7 +754,7 @@ header h1 {
 
 .ctrl-btn:hover {
     border-color: var(--primary-blue);
-    background-color: rgba(2, 132, 199, 0.08);
+    background-color: rgba(28, 117, 138, 0.08);
     color: var(--primary-blue);
 }
 

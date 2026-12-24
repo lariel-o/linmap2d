@@ -413,6 +413,8 @@ function setupHeaderButtons(simulation, renderer) {
     htmlElem.setAttribute("data-theme", theme);
     let isDark = theme === "dark";
     updateThemeIcons(isDark);
+    // Refresh renderer colors from CSS variables (handles dark mode persistence)
+    renderer.refreshTheme();
 
     themeToggleBtn.addEventListener("click", () => {
         isDark = !isDark;
@@ -422,7 +424,8 @@ function setupHeaderButtons(simulation, renderer) {
         // Update SVG icons
         updateThemeIcons(isDark);
         // Refresh renderer colors from new CSS variables
-        renderer.refreshColors();
+        renderer.refreshTheme();
+        renderSnapshot();
     });
 }
 
