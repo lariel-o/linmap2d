@@ -553,6 +553,12 @@ function initUI() {
     simulationInstance = system.simulation;
     rendererInstance = system.renderer;
     
+    // Wire Simulation's onFrame callback to re-render on every tick
+    simulationInstance.onFrame = (snapshot) => {
+        renderSnapshot();
+        updateProgressBar();
+    };
+    
     // Setup control handlers
     setupControls(system.simulation);
     setupHeaderButtons(system.simulation, system.renderer);

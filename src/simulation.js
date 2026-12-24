@@ -20,6 +20,9 @@ export class Simulation {
 
         // Accumulated transformation matrix (product of all applied matrices so far).
         this.accumulatedMatrix = [[1, 0], [0, 1]];
+
+        // Called by tick() whenever a new snapshot is emitted, to update the UI.
+        this.onFrame = null;
     }
 
     // Adds a new matrix to the queue.
@@ -121,6 +124,7 @@ export class Simulation {
                 animationType: this.animationType,
                 previousMatrix: this.accumulatedMatrix
             };
+            this._emitSnapshot();
             return;
         }
 
@@ -149,6 +153,7 @@ export class Simulation {
                 animationType: this.animationType,
                 previousMatrix: this.accumulatedMatrix
             };
+            this._emitSnapshot();
             return; // Stop animation loop
         }
 
@@ -169,6 +174,7 @@ export class Simulation {
                     animationType: this.animationType,
                     previousMatrix: this.accumulatedMatrix
                 };
+                this._emitSnapshot();
                 return; // Stop animation loop
             }
 
@@ -185,6 +191,7 @@ export class Simulation {
                 animationType: this.animationType,
                 previousMatrix: this.accumulatedMatrix
             };
+            this._emitSnapshot();
             requestAnimationFrame(this.tick.bind(this));
             return;
         }
@@ -197,8 +204,17 @@ export class Simulation {
             animationType: this.animationType,
             previousMatrix
         };
+        this._emitSnapshot();
 
         requestAnimationFrame(this.tick.bind(this));
+    }
+
+    // Emit the current snapshot to the registered onFrame callback (if any).
+    // Keeps Simulation free of DOM/Canvas APIs; the callback is wired in ui/script.js.
+    _emitSnapshot() {
+        if (typeof this.onFrame === 'function') {
+            this.onFrame(this.snapshot);
+        }
     }
 
     // Resets simulation to initial state.
