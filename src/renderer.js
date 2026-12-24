@@ -462,6 +462,7 @@ export class Renderer {
                 if (x === 0 && y === 0) continue; // Skip origin
                 const transformed = multiplyVec(matrix, [x, y]);
                 const screen = this.toScreen(transformed[0], transformed[1]);
+                ctx.moveTo(screen.x + 4, screen.y);
                 ctx.arc(screen.x, screen.y, 4, 0, Math.PI * 2);
             }
         }
@@ -557,6 +558,7 @@ export class Renderer {
         if (collapsedArcs.length > 0) {
             ctx.beginPath();
             for (const p of collapsedArcs) {
+                ctx.moveTo(p.x + 2, p.y);
                 ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
             }
             ctx.fill();
