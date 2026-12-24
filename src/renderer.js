@@ -86,8 +86,15 @@ export class Renderer {
         // Use the smaller dimension, clamped to max (no MIN_SIZE floor)
         let size = Math.min(availableWidth, availableHeight, MAX_SIZE);
 
-        // Guard: skip reallocation if dimensions and DPR have not changed
-        if (size === this.size && this.dpr === (window.devicePixelRatio || 1)) return;
+        // Guard: skip canvas reallocation if dimensions and DPR have not changed
+        // (scale is always recalculated below since it depends on zoom)
+        if (size === this.size && this.dpr === (window.devicePixelRatio || 1)) {
+            // Still update scale when zoom changed via zoomIn/zoomOut even if
+            // canvas pixel dimensions are unchanged
+            this.scale = (size / 20) * this.zoom;
+            this.containerRect = containerRect;
+            return;
+        }
 
         this.size = size;
         this.scale = (size / 20) * this.zoom; // 20 units visible (±10 in each direction), scaled by zoom
