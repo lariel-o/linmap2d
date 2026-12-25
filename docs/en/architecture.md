@@ -1,3 +1,7 @@
+## ⚠️ Outdated Documentation
+
+This documentation is outdated and doesn't reflect the actual status of the project.
+
 # Architecture
 
 ## Main Flow
